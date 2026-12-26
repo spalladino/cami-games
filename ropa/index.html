@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Juego de Ropa de Cami ✨</title>
+  <style>
+    :root {
+      --girl-accent: #ff5fa2;
+      --girl-accent-dark: #d83b7f;
+      --girl-soft: #fff0f7;
+      --girl-glow: rgba(255, 95, 162, 0.45);
+
+      --boy-accent: #38a3f1;
+      --boy-accent-dark: #1d7cc4;
+      --boy-soft: #eef8ff;
+      --boy-glow: rgba(56, 163, 241, 0.45);
+
+      --gold: #ffcc33;
+      --gold-dark: #e09f00;
+      --shadow-soft: 0 10px 28px rgba(38, 32, 68, 0.14);
+      --radius-card: 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Fredoka", "Nunito", "Comic Sans MS", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+      background: #fdf6ff;
+    }
+
+    /* Animated Scene Backgrounds */
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.6s ease;
+      overflow: hidden;
+    }
+
+    .scene-rainbow {
+      background: linear-gradient(160deg, #ffe3f1 0%, #fff4d9 35%, #dff8ff 70%, #ebe3ff 100%);
+    }
+
+    .scene-park {
+      background: linear-gradient(180deg, #87dcff 0%, #c8f1ff 62%, #8ce073 62%, #67c954 100%);
+    }
+
+    .scene-castle {
+      background: linear-gradient(180deg, #d7b8ff 0%, #ffcce6 58%, #f7e6ff 100%);
+    }
+
+    .scene-beach {
+      background: linear-gradient(180deg, #7be0ff 0%, #c2f4ff 48%, #3ec6e8 48%, #2bb1d6 68%, #ffe199 68%, #f7cf77 100%);
+    }
+
+    .scene-night {
+      background: linear-gradient(180deg, #1f1b4d 0%, #3d2c7a 55%, #65459e 100%);
+    }
+
+    .scene-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .scene-decor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    .twinkle {
+      animation: twinkle 2.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .spin-slow {
+      animation: spinSlow 28s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .icon-btn.pressed {
+      transform: translateY(3px) scale(0.94);
+    }
+
+    /* Main Layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* Top Control Bar (pure icon buttons, super kid-friendly) */
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(45, 32, 84, 0.14);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f0ff 100%);
+      box-shadow: 0 4px 0 #d5cde8, 0 6px 12px rgba(45, 32, 84, 0.14);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .icon-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 2px 0 #d5cde8, 0 3px 6px rgba(45, 32, 84, 0.12);
+    }
+
+    .icon-btn.party-btn {
+      background: linear-gradient(180deg, #ffe269 0%, #ffb72b 100%);
+      box-shadow: 0 5px 0 #d98800, 0 8px 14px rgba(217, 136, 0, 0.28);
+    }
+
+    .icon-btn.party-btn:active {
+      box-shadow: 0 2px 0 #d98800;
+    }
+
+    .icon-btn.scene-btn {
+      background: linear-gradient(180deg, #c7f2ff 0%, #7ad8ff 100%);
+      box-shadow: 0 5px 0 #319bc9, 0 8px 14px rgba(49, 155, 201, 0.25);
+    }
+
+    .icon-btn.scene-btn:active {
+      box-shadow: 0 2px 0 #319bc9;
+    }
+
+    .icon-btn.sound-btn {
+      background: linear-gradient(180deg, #d8ffd0 0%, #8de87d 100%);
+      box-shadow: 0 5px 0 #4cae3d, 0 8px 14px rgba(76, 174, 61, 0.25);
+    }
+
+    .icon-btn.sound-btn.muted {
+      background: linear-gradient(180deg, #f1f1f6 0%, #d8d8e4 100%);
+      box-shadow: 0 5px 0 #a9a9be;
+    }
+
+    .icon-btn.switch-side-btn {
+      background: linear-gradient(180deg, #ffe0f0 0%, #c8e9ff 100%);
+      box-shadow: 0 5px 0 #9bb5d6;
+      width: 62px;
+      border-radius: 999px;
+      font-size: 24px;
+    }
+
+    /* Split Stage Container */
+    .stages {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .stage-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border: 6px solid rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px 10px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+      overflow: visible;
+      cursor: pointer;
+      opacity: 0.72;
+      filter: saturate(0.76);
+      transform: scale(0.975);
+    }
+
+    .stage-card:hover {
+      opacity: 0.9;
+      filter: saturate(0.92);
+    }
+
+    .stage-card.active {
+      opacity: 1;
+      filter: none;
+      transform: scale(1);
+    }
+
+    .stage-card.girl-stage {
+      background: linear-gradient(180deg, rgba(255, 240, 248, 0.74) 0%, rgba(255, 224, 241, 0.64) 100%);
+    }
+
+    .stage-card.boy-stage {
+      background: linear-gradient(180deg, rgba(235, 248, 255, 0.74) 0%, rgba(214, 239, 255, 0.64) 100%);
+    }
+
+    .stage-card.active.girl-stage {
+      border-color: #e6007a;
+      box-shadow: 0 0 0 4px #ffffff, 0 0 0 10px rgba(230, 0, 122, 0.32), 0 16px 36px rgba(216, 59, 127, 0.28);
+    }
+
+    .stage-card.active.boy-stage {
+      border-color: #0077e6;
+      box-shadow: 0 0 0 4px #ffffff, 0 0 0 10px rgba(0, 119, 230, 0.32), 0 16px 36px rgba(29, 124, 196, 0.28);
+    }
+
+    /* Corner emblem badge */
+    .stage-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      z-index: 3;
+      flex-shrink: 0;
+    }
+
+    .character-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      font-size: 26px;
+      border: 3px solid transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .girl-stage.active .character-badge {
+      border-color: var(--girl-accent);
+      transform: scale(1.06);
+    }
+
+    .boy-stage.active .character-badge {
+      border-color: var(--boy-accent);
+      transform: scale(1.06);
+    }
+
+    .active-star {
+      display: inline-block;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-size: 22px;
+    }
+
+    .stage-card.active .active-star {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      font-size: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .girl-stage .mini-btn {
+      background: linear-gradient(180deg, #ff96c5 0%, #ff5fa2 100%);
+      box-shadow: 0 4px 0 var(--girl-accent-dark);
+    }
+
+    .boy-stage .mini-btn {
+      background: linear-gradient(180deg, #74c7ff 0%, #38a3f1 100%);
+      box-shadow: 0 4px 0 var(--boy-accent-dark);
+    }
+
+    .mini-btn:hover {
+      transform: translateY(-2px) scale(1.08);
+    }
+
+    .mini-btn:active {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+    }
+
+    /* Dressing Arena: BIG Character on one side | BIG Clothes Row Rack next to them! */
+    .dress-arena {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 42% 58%;
+      align-items: stretch;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+      margin-top: 4px;
+    }
+
+    /* 4 Big Horizontal Clothes Rows ("en fila") right beside the character */
+    .wardrobe-rows {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .wardrobe-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 7px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 4px solid rgba(255, 255, 255, 0.86);
+      min-height: 0;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .wardrobe-row:hover {
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .stage-card.active .wardrobe-row.selected-row {
+      background: linear-gradient(90deg, #ffe24a 0%, #fff4a3 50%, #ffe24a 100%);
+      border-color: #1d1633;
+      box-shadow: 0 0 0 3px #ffe24a, 0 8px 20px rgba(29, 22, 51, 0.24);
+      transform: scale(1.015);
+      z-index: 4;
+    }
+
+    .clothes-strip {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 0.76fr 1.32fr 0.76fr;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .cloth-card {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.14s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 10px rgba(45, 32, 84, 0.08);
+    }
+
+    .cloth-card.side-card {
+      opacity: 0.78;
+      transform: scale(0.95);
+    }
+
+    .cloth-card.side-card:hover {
+      opacity: 1;
+      transform: scale(1.04);
+      border-color: #ffbe26;
+      z-index: 2;
+    }
+
+    .cloth-card.current-card {
+      background: #ffffff;
+      border: 3.5px solid rgba(90, 72, 130, 0.25);
+      box-shadow: 0 6px 14px rgba(45, 32, 84, 0.14);
+    }
+
+    .stage-card.active .wardrobe-row.selected-row .cloth-card.current-card {
+      border-color: #1d1633;
+      box-shadow: 0 0 0 2px #ffffff, 0 6px 14px rgba(29, 22, 51, 0.22);
+      transform: scale(1.04);
+    }
+
+    .cloth-card.is-none {
+      background: rgba(255, 255, 255, 0.62);
+      border-style: dashed;
+      border-color: rgba(120, 108, 150, 0.45);
+    }
+
+    .cloth-card > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 3px 5px rgba(45, 32, 84, 0.12));
+    }
+
+    .none-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      opacity: 0.75;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .none-badge .none-x {
+      font-size: 13px;
+      font-weight: 800;
+      color: #8a7ca8;
+    }
+
+    .current-star {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .stage-card.active .wardrobe-row.selected-row .cloth-card.current-card .current-star {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .arrow-btn {
+      width: 44px;
+      height: 58px;
+      border-radius: 16px;
+      border: 3px solid #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, opacity 0.18s ease;
+      padding: 0;
+      outline: none;
+      opacity: 0.72;
+    }
+
+    .stage-card.active .wardrobe-row.selected-row .arrow-btn {
+      opacity: 1;
+      border-color: #1d1633;
+      box-shadow: 0 4px 0 #1d1633, 0 6px 12px rgba(29, 22, 51, 0.24);
+    }
+
+    /* Category-colored chunky buttons for instant visual mapping! */
+    .arrow-btn.cat-head {
+      background: linear-gradient(180deg, #ffe066 0%, #ffbe26 100%);
+      box-shadow: 0 4px 0 #d48c00;
+      color: #5c3900;
+    }
+
+    .arrow-btn.cat-top {
+      background: linear-gradient(180deg, #ff8ec4 0%, #ff529e 100%);
+      box-shadow: 0 4px 0 #c92b72;
+      color: #ffffff;
+    }
+
+    .boy-stage .arrow-btn.cat-top {
+      background: linear-gradient(180deg, #6dc4ff 0%, #2f96eb 100%);
+      box-shadow: 0 4px 0 #196cb3;
+      color: #ffffff;
+    }
+
+    .arrow-btn.cat-bottom {
+      background: linear-gradient(180deg, #b894ff 0%, #8c5cf7 100%);
+      box-shadow: 0 4px 0 #6234cc;
+      color: #ffffff;
+    }
+
+    .boy-stage .arrow-btn.cat-bottom {
+      background: linear-gradient(180deg, #67e0a3 0%, #29bd73 100%);
+      box-shadow: 0 4px 0 #198c52;
+      color: #ffffff;
+    }
+
+    .arrow-btn.cat-shoes {
+      background: linear-gradient(180deg, #ffac70 0%, #ff7a33 100%);
+      box-shadow: 0 4px 0 #c95114;
+      color: #ffffff;
+    }
+
+    .arrow-btn:hover {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .arrow-btn:active,
+    .arrow-btn.pressed {
+      transform: translateY(3px) scale(0.93) !important;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .arrow-chevron {
+      width: 22px;
+      height: 22px;
+      display: block;
+      filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.16));
+    }
+
+    /* Character Canvas - BIGGER clothes & character! */
+    .character-box {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      padding: 0;
+    }
+
+    .character-svg-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: bottom center;
+    }
+
+    .character-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 14px rgba(45, 32, 84, 0.14));
+      transform-origin: bottom center;
+      transform: scale(var(--char-scale, 0.94));
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.06, 0.94) translateY(4px); }
+      70% { transform: scale(0.97, 1.05) translateY(-10px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .character-svg-wrap.bounce {
+      animation: popBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes celebrateDance {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      15% { transform: translateY(-20px) rotate(-6deg) scale(1.06); }
+      30% { transform: translateY(0) rotate(0deg) scale(1); }
+      45% { transform: translateY(-22px) rotate(6deg) scale(1.06); }
+      60% { transform: translateY(0) rotate(0deg) scale(1); }
+      75% { transform: translateY(-16px) rotate(-4deg) scale(1.04); }
+      90% { transform: translateY(0) rotate(3deg) scale(1); }
+    }
+
+    .character-svg-wrap.celebrate {
+      animation: celebrateDance 1.3s ease-in-out;
+    }
+
+    /* Eye blink animation */
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+
+    .eye-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blinkEyes 4.6s infinite;
+    }
+
+    .boy-stage .eye-group {
+      animation-delay: 1.8s;
+    }
+
+    /* Dots indicator at bottom of each stage showing active category */
+    .category-bar {
+      display: flex;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    .cat-pill {
+      width: 46px;
+      height: 36px;
+      border-radius: 999px;
+      border: 3px solid transparent;
+      background: rgba(235, 231, 248, 0.85);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      opacity: 0.95;
+      transform: scale(1.1);
+    }
+
+    .cat-pill.active {
+      opacity: 1;
+      background: #ffe135;
+      border-color: #1d1633;
+      transform: scale(1.2);
+      box-shadow: 0 0 0 3px #ffe135, 0 5px 12px rgba(29, 22, 51, 0.26);
+    }
+
+    /* Sparkle & Confetti Particles Layer */
+    .particles-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      font-size: 24px;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    @keyframes burstParticle {
+      0% {
+        transform: translate(0, 0) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate(0, -30px) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), 105vh) rotate(var(--rot)) scale(0.9);
+        opacity: 0.7;
+      }
+    }
+
+    /* Subtle keyboard hint footer with visual arrows only */
+    .key-hint {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #6b5e85;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1.5px solid #d5cce6;
+      box-shadow: 0 2px 0 #d5cce6;
+      font-weight: 700;
+      font-size: 12px;
+      color: #554873;
+    }
+
+    /* Responsive adjustments for smaller laptops or tablets */
+    @media (max-width: 1024px) {
+      .app {
+        padding: 6px 8px 8px;
+      }
+      .stages {
+        gap: 8px;
+      }
+      .dress-arena {
+        grid-template-columns: 40% 60%;
+        gap: 6px;
+      }
+      .wardrobe-row {
+        grid-template-columns: 34px 1fr 34px;
+        padding: 4px 5px;
+      }
+      .arrow-btn {
+        width: 34px;
+        height: 46px;
+        border-radius: 12px;
+      }
+      .clothes-strip {
+        grid-template-columns: 0.65fr 1.4fr 0.65fr;
+        gap: 4px;
+      }
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 21px;
+      }
+      .key-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      html, body {
+        overflow-y: auto;
+      }
+      .stages {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .stage-card {
+        min-height: 500px;
+      }
+    }
+
+    /* Clean Scene View (hides all dressing UI overlays to show only characters in the scene!) */
+    body.clean-view .top-bar,
+    body.clean-view .stage-header,
+    body.clean-view .wardrobe-rows,
+    body.clean-view .key-hint {
+      display: none !important;
+    }
+
+    body.clean-view .app {
+      padding: 6vh 24px 5vh;
+    }
+
+    body.clean-view .stages {
+      max-width: 980px;
+      gap: 0;
+    }
+
+    body.clean-view .stage-card {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      opacity: 1 !important;
+      filter: none !important;
+      transform: none !important;
+      padding: 0 !important;
+      cursor: default;
+    }
+
+    body.clean-view .dress-arena {
+      grid-template-columns: 1fr;
+    }
+
+    body.clean-view .character-svg-wrap svg {
+      filter: drop-shadow(0 12px 18px rgba(32, 22, 60, 0.22));
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic Scene Background -->
+  <div id="sceneBg" class="scene-bg scene-park">
+    <div id="sceneDecor" class="scene-decor"></div>
+  </div>
+
+  <!-- Floating Particles -->
+  <div id="particlesLayer" class="particles-layer"></div>
+
+  <!-- Main App -->
+  <div class="app">
+    <!-- Top Icon Bar -->
+    <div class="top-bar">
+      <div class="pill-bar">
+        <button id="sceneBtn" class="icon-btn scene-btn" title="Cambiar de lugar (tecla L o Shift)" aria-label="Cambiar de lugar">🌸</button>
+        <button id="switchSideBtn" class="icon-btn switch-side-btn" title="Cambiar personaje (Espacio)" aria-label="Cambiar personaje">👧⇄👦</button>
+        <button id="sizeBtn" class="icon-btn" title="Cambiar tamaño de la mujer y el varón (tecla O)" aria-label="Cambiar tamaño">🔍</button>
+        <button id="cleanViewBtn" class="icon-btn" title="Solo personajes y fondo (tecla V o H)" aria-label="Ver solo personajes">👁️</button>
+        <button id="partyBtn" class="icon-btn party-btn" title="¡Festejar! (Enter)" aria-label="Festejar">🎉</button>
+        <button id="soundBtn" class="icon-btn sound-btn" title="Sonido" aria-label="Sonido">🔊</button>
+      </div>
+    </div>
+
+    <!-- Split Screen: Left Girl / Right Boy -->
+    <div class="stages">
+      <!-- LEFT: MUJER -->
+      <section id="girlStage" class="stage-card girl-stage active" data-side="girl">
+        <div class="stage-header">
+          <div class="character-badge">
+            <span>👧</span>
+            <span>👗</span>
+            <span class="active-star">⭐</span>
+          </div>
+          <div class="mini-actions">
+            <button id="girlClearBtn" class="mini-btn" title="Volver a ropa interior" aria-label="Volver a ropa interior">🧺</button>
+            <button id="girlHairBtn" class="mini-btn" title="Cambiar pelo" aria-label="Cambiar pelo">💇‍♀️</button>
+            <button id="girlRandomBtn" class="mini-btn" title="Ropa sorpresa" aria-label="Ropa sorpresa">🎲</button>
+          </div>
+        </div>
+
+        <div class="dress-arena">
+          <div class="character-box">
+            <div class="character-svg-wrap" id="girlWrap">
+              <svg id="girlSvg" viewBox="42 16 176 362" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+          <div class="wardrobe-rows" id="girlWardrobe"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: VARÓN -->
+      <section id="boyStage" class="stage-card boy-stage" data-side="boy">
+        <div class="stage-header">
+          <div class="character-badge">
+            <span>👦</span>
+            <span>👕</span>
+            <span class="active-star">⭐</span>
+          </div>
+          <div class="mini-actions">
+            <button id="boyClearBtn" class="mini-btn" title="Volver a ropa interior" aria-label="Volver a ropa interior">🧺</button>
+            <button id="boyHairBtn" class="mini-btn" title="Cambiar pelo" aria-label="Cambiar pelo">💇‍♂️</button>
+            <button id="boyRandomBtn" class="mini-btn" title="Ropa sorpresa" aria-label="Ropa sorpresa">🎲</button>
+          </div>
+        </div>
+
+        <div class="dress-arena">
+          <div class="character-box">
+            <div class="character-svg-wrap" id="boyWrap">
+              <svg id="boySvg" viewBox="42 16 176 362" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+          <div class="wardrobe-rows" id="boyWardrobe"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Subtle visual arrow key guide -->
+  <div class="key-hint" aria-hidden="true">
+    <span class="kbd">◀</span><span class="kbd">▶</span>
+    <span>👕👗</span>
+    <span class="kbd">▲</span><span class="kbd">▼</span>
+    <span>👑👟</span>
+    <span class="kbd">⎵</span>
+    <span>👧⇄👦</span>
+    <span class="kbd">P</span>
+    <span>💇</span>
+    <span class="kbd">I</span>
+    <span>🧺</span>
+    <span class="kbd">L</span>
+    <span>🌸🏰</span>
+    <span class="kbd">O</span>
+    <span>🔍</span>
+    <span class="kbd">V</span>
+    <span>👁️</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SOUND ENGINE (Web Audio API - gentle playful chimes, 100% standalone)
+    // =========================================================================
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) ctx = new AudioContext();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, duration = 0.16, type = 'triangle', volume = 0.16, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const categoryNotes = {
+        head: [784, 1046.5],     // G5 -> C6 (sparkly crown chime)
+        top: [523.25, 659.25],   // C5 -> E5
+        bottom: [440, 554.37],   // A4 -> C#5
+        shoes: [392, 493.88],    // G4 -> B4
+      };
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.playPop();
+          return enabled;
+        },
+        isEnabled() { return enabled; },
+        playCategory(cat, dir = 1) {
+          const pair = categoryNotes[cat] || [523, 659];
+          const f1 = dir > 0 ? pair[0] : pair[1];
+          const f2 = dir > 0 ? pair[1] : pair[0];
+          playTone(f1, 0.11, 'triangle', 0.14, 0);
+          playTone(f2, 0.18, 'sine', 0.14, 0.06);
+        },
+        playPop() {
+          playTone(587.33, 0.1, 'sine', 0.13, 0);
+          playTone(880, 0.14, 'triangle', 0.12, 0.05);
+        },
+        playRandom() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            playTone(n, 0.14, 'triangle', 0.13, i * 0.055);
+          });
+        },
+        playParty() {
+          const melody = [
+            [523.25, 0], [659.25, 0.09], [783.99, 0.18],
+            [1046.5, 0.28], [783.99, 0.42], [1046.5, 0.54]
+          ];
+          melody.forEach(([f, d]) => playTone(f, 0.22, 'triangle', 0.16, d));
+        },
+        playSize(isGrowing) {
+          const notes = isGrowing ? [392, 523.25, 783.99] : [783.99, 523.25, 349.23];
+          notes.forEach((f, i) => playTone(f, 0.14, 'triangle', 0.14, i * 0.055));
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. PARTICLES & SPARKLES
+    // =========================================================================
+    const particlesLayer = document.getElementById('particlesLayer');
+
+    function spawnSparkles(targetEl, emojis = ['✨', '⭐', '💖', '🌟'], count = 10) {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 48 + Math.random() * 88;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 20;
+        const rot = (Math.random() - 0.5) * 180;
+
+        el.style.left = `${cx - 12}px`;
+        el.style.top = `${cy - 12}px`;
+        el.style.fontSize = `${18 + Math.random() * 14}px`;
+        el.style.setProperty('--dx', `${dx}px`);
+        el.style.setProperty('--dy', `${dy}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.animation = `burstParticle ${0.65 + Math.random() * 0.35}s ease-out forwards`;
+
+        particlesLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      }
+    }
+
+    function spawnConfettiRain(count = 42) {
+      const icons = ['✨', '⭐', '💖', '🌸', '👑', '🎉', '🌈', '💫', '💛', '💙'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${Math.random() * 96 + 2}vw`;
+        el.style.top = `-30px`;
+        el.style.fontSize = `${20 + Math.random() * 18}px`;
+        el.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+        const dur = 1.6 + Math.random() * 1.3;
+        const delay = Math.random() * 0.5;
+        el.style.animation = `confettiFall ${dur}s ease-in ${delay}s forwards`;
+        particlesLayer.appendChild(el);
+        setTimeout(() => el.remove(), (dur + delay) * 1000 + 200);
+      }
+    }
+
+    // =========================================================================
+    // 3. SCENES (BACKGROUNDS)
+    // =========================================================================
+    function pinkBlueFlower(x, y, scale = 1, petalColor = '#ff6fb5') {
+      return `
+        <g transform="translate(${x},${y}) scale(${scale})">
+          <path d="M0 10 Q2 24 0 38" stroke="#3aa84b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <ellipse cx="-8" cy="24" rx="7" ry="4" transform="rotate(-28 -8 24)" fill="#52c45e"/>
+          <ellipse cx="8" cy="27" rx="7" ry="4" transform="rotate(28 8 27)" fill="#52c45e"/>
+          <circle cx="0" cy="-12" r="10.5" fill="${petalColor}" stroke="#e04393" stroke-width="1.6"/>
+          <circle cx="11.5" cy="-4" r="10.5" fill="${petalColor}" stroke="#e04393" stroke-width="1.6"/>
+          <circle cx="7" cy="10" r="10.5" fill="${petalColor}" stroke="#e04393" stroke-width="1.6"/>
+          <circle cx="-7" cy="10" r="10.5" fill="${petalColor}" stroke="#e04393" stroke-width="1.6"/>
+          <circle cx="-11.5" cy="-4" r="10.5" fill="${petalColor}" stroke="#e04393" stroke-width="1.6"/>
+          <circle cx="0" cy="0" r="8.5" fill="#2b8eff" stroke="#125ec2" stroke-width="1.8"/>
+          <circle cx="-2.5" cy="-2.5" r="2.6" fill="#9bd4ff"/>
+        </g>`;
+    }
+
+    const PARK_FLOWERS = [
+      [55, 520, 1.15, '#ff69b4'],
+      [135, 575, 1.0, '#ff85c2'],
+      [215, 505, 0.9, '#ff5ca8'],
+      [310, 610, 1.15, '#ff74b8'],
+      [430, 540, 0.95, '#ff85c2'],
+      [540, 625, 1.1, '#ff69b4'],
+      [600, 510, 1.05, '#ff5ca8'],
+      [665, 620, 1.0, '#ff85c2'],
+      [785, 545, 0.95, '#ff69b4'],
+      [895, 608, 1.15, '#ff5ca8'],
+      [985, 505, 0.9, '#ff85c2'],
+      [1065, 580, 1.05, '#ff69b4'],
+      [1145, 520, 1.2, '#ff5ca8'],
+      [90, 650, 1.05, '#ff85c2'],
+      [1110, 652, 1.05, '#ff74b8'],
+      [600, 565, 0.85, '#ff85c2']
+    ].map(([x, y, s, c]) => pinkBlueFlower(x, y, s, c)).join('');
+
+    const SUN_RAYS = Array.from({ length: 12 }, (_, i) => {
+      const angle = i * 30;
+      return `<rect x="-6" y="-92" width="12" height="28" rx="6" fill="#ffd23f" stroke="#e09a00" stroke-width="1.5" transform="rotate(${angle})"/>`;
+    }).join('');
+
+    const SCENES = [
+      {
+        id: 'park',
+        className: 'scene-park',
+        icon: '🌸',
+        decor: `
+          <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="goldenSunGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fff49c"/>
+                <stop offset="50%" stop-color="#ffd02b"/>
+                <stop offset="100%" stop-color="#e89b00"/>
+              </radialGradient>
+            </defs>
+            <!-- Radiant Golden Sun -->
+            <g transform="translate(600, 96)">
+              <circle r="108" fill="#ffd94a" opacity="0.24"/>
+              <g class="spin-slow">${SUN_RAYS}</g>
+              <circle r="56" fill="url(#goldenSunGrad)" stroke="#d98e00" stroke-width="3.5"/>
+              <circle cx="-18" cy="-16" r="12" fill="#fff9c4" opacity="0.55"/>
+            </g>
+            <!-- Fluffy Clouds -->
+            <g class="float-slow" fill="#ffffff" opacity="0.9">
+              <circle cx="150" cy="108" r="34"/><circle cx="192" cy="94" r="44"/><circle cx="236" cy="110" r="32"/>
+              <circle cx="965" cy="112" r="34"/><circle cx="1008" cy="98" r="44"/><circle cx="1050" cy="114" r="30"/>
+            </g>
+            <!-- Lush Green Hills -->
+            <ellipse cx="260" cy="500" rx="420" ry="125" fill="#7be067"/>
+            <ellipse cx="950" cy="505" rx="430" ry="125" fill="#70d65c"/>
+            <ellipse cx="600" cy="640" rx="700" ry="135" fill="#63cc4e"/>
+            <!-- Pink Flowers with Blue Centers -->
+            ${PARK_FLOWERS}
+          </svg>`
+      },
+      {
+        id: 'rainbow',
+        className: 'scene-rainbow',
+        icon: '🌈',
+        decor: `
+          <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <path d="M120 620 A480 480 0 0 1 1080 620" fill="none" stroke="#ff9ec4" stroke-width="26" opacity="0.35"/>
+            <path d="M150 620 A450 450 0 0 1 1050 620" fill="none" stroke="#ffd573" stroke-width="26" opacity="0.35"/>
+            <path d="M180 620 A420 420 0 0 1 1020 620" fill="none" stroke="#8ce6b8" stroke-width="26" opacity="0.35"/>
+            <path d="M210 620 A390 390 0 0 1 990 620" fill="none" stroke="#85d4ff" stroke-width="26" opacity="0.35"/>
+            <path d="M240 620 A360 360 0 0 1 960 620" fill="none" stroke="#c8a8ff" stroke-width="26" opacity="0.35"/>
+            <g class="float-slow" fill="#ffffff" opacity="0.82">
+              <circle cx="130" cy="120" r="34"/><circle cx="165" cy="110" r="42"/><circle cx="205" cy="122" r="32"/>
+              <circle cx="1010" cy="130" r="34"/><circle cx="1050" cy="118" r="44"/><circle cx="1090" cy="132" r="30"/>
+            </g>
+            <g fill="#ffcf40">
+              <circle class="twinkle" cx="80" cy="240" r="8"/>
+              <circle class="twinkle" cx="1130" cy="260" r="9" style="animation-delay:0.8s"/>
+              <circle class="twinkle" cx="600" cy="80" r="7" style="animation-delay:1.4s"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'castle',
+        className: 'scene-castle',
+        icon: '🏰',
+        decor: `
+          <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <g opacity="0.45" fill="#b48cf2">
+              <rect x="490" y="250" width="220" height="320" rx="8"/>
+              <rect x="430" y="210" width="75" height="360"/>
+              <rect x="695" y="210" width="75" height="360"/>
+              <rect x="560" y="150" width="80" height="200"/>
+              <polygon points="420,210 467,120 515,210" fill="#ff7cb8"/>
+              <polygon points="685,210 732,120 780,210" fill="#ff7cb8"/>
+              <polygon points="550,150 600,60 650,150" fill="#ff5ca8"/>
+            </g>
+            <g class="float-slow" fill="#ffffff" opacity="0.72">
+              <circle cx="150" cy="140" r="36"/><circle cx="195" cy="130" r="46"/><circle cx="240" cy="142" r="32"/>
+              <circle cx="960" cy="150" r="36"/><circle cx="1005" cy="140" r="46"/><circle cx="1050" cy="152" r="32"/>
+            </g>
+            <g fill="#fff59d">
+              <polygon class="twinkle" points="120,290 125,305 140,310 125,315 120,330 115,315 100,310 115,305"/>
+              <polygon class="twinkle" points="1080,270 1085,285 1100,290 1085,295 1080,310 1075,295 1060,290 1075,285" style="animation-delay:0.9s"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'beach',
+        className: 'scene-beach',
+        icon: '🏖️',
+        decor: `
+          <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <circle cx="160" cy="105" r="58" fill="#ffe156"/>
+            <circle cx="160" cy="105" r="78" fill="#ffe156" opacity="0.28"/>
+            <path d="M0 345 Q150 325 300 345 T600 345 T900 345 T1200 345 L1200 475 L0 475 Z" fill="#29b6db" opacity="0.55"/>
+            <path d="M0 475 Q200 455 400 475 T800 475 T1200 475 L1200 505 L0 505 Z" fill="#ffffff" opacity="0.65"/>
+            <g class="float-slow" fill="#ffffff" opacity="0.86">
+              <circle cx="920" cy="100" r="32"/><circle cx="960" cy="88" r="42"/><circle cx="1002" cy="102" r="30"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'night',
+        className: 'scene-night',
+        icon: '🌙',
+        decor: `
+          <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <path d="M1060 70 A55 55 0 1 0 1110 155 A44 44 0 1 1 1060 70 Z" fill="#fff099"/>
+            <g fill="#fff5a8">
+              <circle class="twinkle" cx="120" cy="100" r="6"/>
+              <circle class="twinkle" cx="260" cy="160" r="5" style="animation-delay:0.5s"/>
+              <circle class="twinkle" cx="440" cy="80" r="7" style="animation-delay:1.1s"/>
+              <circle class="twinkle" cx="620" cy="130" r="5" style="animation-delay:0.3s"/>
+              <circle class="twinkle" cx="820" cy="90" r="7" style="animation-delay:1.6s"/>
+              <circle class="twinkle" cx="960" cy="190" r="5" style="animation-delay:0.9s"/>
+              <circle class="twinkle" cx="1120" cy="280" r="6" style="animation-delay:1.3s"/>
+              <circle class="twinkle" cx="80" cy="310" r="5" style="animation-delay:0.7s"/>
+            </g>
+          </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 4. SVG CLOTHING & CHARACTER ART CATALOG
+    //    ViewBox: 0 0 260 390 | Center X = 130
+    // =========================================================================
+
+    const HAIR_PALETTES = {
+      girl: [
+        { fill: '#6b3e26', stroke: '#4a2816', highlight: '#8c583a' }, // castaño
+        { fill: '#f2b84b', stroke: '#c78a1e', highlight: '#ffd97d' }, // rubio
+        { fill: '#2c2538', stroke: '#16121f', highlight: '#4d4461' }, // negro
+        { fill: '#d95d39', stroke: '#a83c1e', highlight: '#f28463' }, // pelirrojo
+        { fill: '#b56bff', stroke: '#8438cf', highlight: '#d4a6ff' }, // violeta mágico
+      ],
+      boy: [
+        { fill: '#5c341d', stroke: '#3d2010', highlight: '#7d4d31' }, // castaño
+        { fill: '#2c2538', stroke: '#16121f', highlight: '#4c4361' }, // negro
+        { fill: '#ebb144', stroke: '#bf831b', highlight: '#ffd573' }, // rubio
+        { fill: '#cf5532', stroke: '#9c371a', highlight: '#ed7d5c' }, // pelirrojo
+        { fill: '#3598eb', stroke: '#1a6db5', highlight: '#75c2ff' }, // azul divertido
+      ]
+    };
+
+    // Helper: small star polygon string
+    function starPts(cx, cy, rOuter, rInner) {
+      let pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const a = (Math.PI * i) / 5 - Math.PI / 2;
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    // Helper: cute heart path centered at (cx, cy) with size s
+    function heartPath(cx, cy, s) {
+      return `M ${cx} ${cy + s * 0.6}
+              C ${cx - s * 1.1} ${cy - s * 0.1}, ${cx - s * 0.9} ${cy - s * 0.95}, ${cx} ${cy - s * 0.35}
+              C ${cx + s * 0.9} ${cy - s * 0.95}, ${cx + s * 1.1} ${cy - s * 0.1}, ${cx} ${cy + s * 0.6} Z`;
+    }
+
+    // --- GIRL HEAD ACCESSORIES (Coronas, tiaras, flores, moños, anteojos) ---
+    const GIRL_HEAD = [
+      {
+        id: 'none',
+        render: () => ''
+      },
+      {
+        id: 'gold-crown',
+        render: () => `
+          <g>
+            <path d="M98 68 L94 34 L112 52 L130 26 L148 52 L166 34 L162 68 Z" fill="#ffd23f" stroke="#d48e00" stroke-width="3.2" stroke-linejoin="round"/>
+            <rect x="97" y="62" width="66" height="10" rx="5" fill="#ffbe26" stroke="#d48e00" stroke-width="2.6"/>
+            <circle cx="94" cy="33" r="4.5" fill="#ffe875" stroke="#d48e00" stroke-width="2"/>
+            <circle cx="130" cy="24" r="5.5" fill="#ffe875" stroke="#d48e00" stroke-width="2"/>
+            <circle cx="166" cy="33" r="4.5" fill="#ffe875" stroke="#d48e00" stroke-width="2"/>
+            <circle cx="130" cy="56" r="5.5" fill="#ff4d94" stroke="#b81d5c" stroke-width="1.8"/>
+            <circle cx="111" cy="60" r="4" fill="#4cc9f0" stroke="#1b8bb5" stroke-width="1.6"/>
+            <circle cx="149" cy="60" r="4" fill="#4cc9f0" stroke="#1b8bb5" stroke-width="1.6"/>
+          </g>`
+      },
+      {
+        id: 'pink-tiara',
+        render: () => `
+          <g>
+            <path d="M95 69 Q130 56 165 69" fill="none" stroke="#ff5fa2" stroke-width="6" stroke-linecap="round"/>
+            <path d="M102 66 Q113 38 122 57 Q130 28 138 57 Q147 38 158 66 Z" fill="#ff85c0" stroke="#d63384" stroke-width="3" stroke-linejoin="round"/>
+            <path d="${heartPath(130, 50, 8)}" fill="#ff2e88" stroke="#fff" stroke-width="1.8"/>
+            <circle cx="112" cy="57" r="3.5" fill="#fff59d"/>
+            <circle cx="148" cy="57" r="3.5" fill="#fff59d"/>
+            <circle cx="130" cy="32" r="4" fill="#ffffff"/>
+          </g>`
+      },
+      {
+        id: 'purple-star-crown',
+        render: () => `
+          <g>
+            <path d="M98 69 L97 42 L114 55 L130 31 L146 55 L163 42 L162 69 Z" fill="#b388ff" stroke="#6c3fd1" stroke-width="3.2" stroke-linejoin="round"/>
+            <rect x="97" y="63" width="66" height="9" rx="4.5" fill="#9b6bff" stroke="#6c3fd1" stroke-width="2.5"/>
+            <polygon points="${starPts(130, 52, 8.5, 4)}" fill="#ffe44d" stroke="#d49300" stroke-width="1.5"/>
+            <polygon points="${starPts(109, 58, 5, 2.3)}" fill="#fff"/>
+            <polygon points="${starPts(151, 58, 5, 2.3)}" fill="#fff"/>
+          </g>`
+      },
+      {
+        id: 'flower-crown',
+        render: () => {
+          const flowers = [
+            [100, 66, '#ff7eb6', '#ffe45c'],
+            [115, 60, '#ffd166', '#ff6b9d'],
+            [130, 57, '#a8e6cf', '#ff85b3'],
+            [145, 60, '#c8a8ff', '#ffe45c'],
+            [160, 66, '#ff8fab', '#ffffff'],
+          ];
+          return `<g>
+            <path d="M94 69 Q130 53 166 69" fill="none" stroke="#52b788" stroke-width="6" stroke-linecap="round"/>
+            ${flowers.map(([x, y, c, center]) => `
+              <g transform="translate(${x},${y})">
+                <circle cx="0" cy="-6" r="5" fill="${c}"/>
+                <circle cx="6" cy="-2" r="5" fill="${c}"/>
+                <circle cx="4" cy="5" r="5" fill="${c}"/>
+                <circle cx="-4" cy="5" r="5" fill="${c}"/>
+                <circle cx="-6" cy="-2" r="5" fill="${c}"/>
+                <circle cx="0" cy="0" r="4" fill="${center}"/>
+              </g>`).join('')}
+          </g>`;
+        }
+      },
+      {
+        id: 'big-bow',
+        render: () => `
+          <g transform="translate(154, 65) rotate(16)">
+            <path d="M0 0 C-18 -16, -30 4, -18 14 C-10 20, -2 8, 0 4 Z" fill="#ff5fa2" stroke="#c92b72" stroke-width="2.8"/>
+            <path d="M0 0 C18 -16, 30 4, 18 14 C10 20, 2 8, 0 4 Z" fill="#ff5fa2" stroke="#c92b72" stroke-width="2.8"/>
+            <circle cx="-13" cy="2" r="2.5" fill="#fff"/>
+            <circle cx="13" cy="2" r="2.5" fill="#fff"/>
+            <circle cx="-18" cy="9" r="2" fill="#fff"/>
+            <circle cx="18" cy="9" r="2" fill="#fff"/>
+            <circle cx="0" cy="2" r="7" fill="#ff85bc" stroke="#c92b72" stroke-width="2.6"/>
+          </g>`
+      },
+      {
+        id: 'rainbow-headband',
+        render: () => `
+          <g>
+            <path d="M90 88 A42 42 0 0 1 170 88" fill="none" stroke="#ff6b9d" stroke-width="11" stroke-linecap="round"/>
+            <path d="M93 88 A39 39 0 0 1 167 88" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round"/>
+            <path d="M96 88 A36 36 0 0 1 164 88" fill="none" stroke="#64dfdf" stroke-width="4" stroke-linecap="round"/>
+            <g fill="#ffffff" stroke="#a6d8f0" stroke-width="2">
+              <circle cx="92" cy="84" r="7"/><circle cx="99" cy="81" r="6"/>
+              <circle cx="168" cy="84" r="7"/><circle cx="161" cy="81" r="6"/>
+            </g>
+          </g>`
+      },
+      {
+        id: 'heart-glasses',
+        render: () => `
+          <g>
+            <line x1="87" y1="104" x2="98" y2="105" stroke="#ff4d94" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="162" y1="105" x2="173" y2="104" stroke="#ff4d94" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M126 105 Q130 102 134 105" fill="none" stroke="#ff4d94" stroke-width="3.5"/>
+            <path d="${heartPath(112, 108, 14)}" fill="rgba(255, 110, 175, 0.45)" stroke="#ff2e88" stroke-width="3.5"/>
+            <path d="${heartPath(148, 108, 14)}" fill="rgba(255, 110, 175, 0.45)" stroke="#ff2e88" stroke-width="3.5"/>
+          </g>`
+      }
+    ];
+
+    // Unique clip-path sequence so preview cards and characters never collide
+    let clipSeq = 0;
+
+    // --- GIRL BOTTOMS (Polleras, Calcitas, y Pollera + Calcitas!) ---
+    // Note: type 'leggings' peeks nicely under midi dresses; 'skirt' shows best with tops!
+    function renderCalcitas(baseColor, strokeColor, patternSvg = '') {
+      const clipId = `girlLegsClip-${++clipSeq}`;
+      return `
+        <g>
+          <defs>
+            <clipPath id="${clipId}">
+              <path d="M101 232 L159 232 L160 256 L158 342 L137 342 L135 264 L125 264 L123 342 L102 342 L100 256 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M101 232 L159 232 L160 256 L158 342 L137 342 L135 264 L125 264 L123 342 L102 342 L100 256 Z"
+                fill="${baseColor}" stroke="${strokeColor}" stroke-width="3" stroke-linejoin="round"/>
+          <g clip-path="url(#${clipId})">${patternSvg}</g>
+          <path d="M101 232 L159 232 L160 256 L158 342 L137 342 L135 264 L125 264 L123 342 L102 342 L100 256 Z"
+                fill="none" stroke="${strokeColor}" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="100" y="230" width="60" height="9" rx="4" fill="${strokeColor}" opacity="0.35"/>
+        </g>`;
+    }
+
+    function renderPollera(baseColor, strokeColor, detailSvg = '', length = 294) {
+      return `
+        <g>
+          <path d="M101 231 L159 231 L182 ${length} Q130 ${length + 14} 78 ${length} Z"
+                fill="${baseColor}" stroke="${strokeColor}" stroke-width="3.2" stroke-linejoin="round"/>
+          ${detailSvg}
+          <rect x="100" y="229" width="60" height="10" rx="4.5" fill="${strokeColor}"/>
+        </g>`;
+    }
+
+    const GIRL_BOTTOMS = [
+      {
+        id: 'none',
+        kind: 'none',
+        render: () => ''
+      },
+      {
+        id: 'pollera-tutu-rosa',
+        kind: 'skirt',
+        render: () => `
+          <g>
+            <path d="M101 232 L159 232 L186 292 Q172 304 158 294 Q144 306 130 295 Q116 306 102 294 Q88 304 74 292 Z"
+                  fill="#ff7eb6" stroke="#d63384" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M105 236 L155 236 L176 284 Q153 295 130 286 Q107 295 84 284 Z"
+                  fill="#ffa6ce" opacity="0.65"/>
+            <rect x="100" y="229" width="60" height="10" rx="5" fill="#ff4d94" stroke="#c92b72" stroke-width="2.4"/>
+            <path d="${heartPath(130, 234, 5.5)}" fill="#ffe45c"/>
+          </g>`
+      },
+      {
+        id: 'calcitas-corazones',
+        kind: 'leggings',
+        render: () => renderCalcitas('#ff6fa8', '#c92b72', `
+          <path d="${heartPath(112, 275, 5.5)}" fill="#fff" opacity="0.9"/>
+          <path d="${heartPath(148, 285, 5.5)}" fill="#fff" opacity="0.9"/>
+          <path d="${heartPath(112, 312, 5.5)}" fill="#fff" opacity="0.9"/>
+          <path d="${heartPath(148, 322, 5.5)}" fill="#fff" opacity="0.9"/>
+          <path d="${heartPath(130, 248, 5)}" fill="#fff" opacity="0.9"/>
+        `)
+      },
+      {
+        id: 'calcitas-estrellas-violetas',
+        kind: 'leggings',
+        render: () => renderCalcitas('#9b6bff', '#6234cc', `
+          <polygon points="${starPts(112, 274, 6.5, 3)}" fill="#ffe45c"/>
+          <polygon points="${starPts(148, 284, 6.5, 3)}" fill="#ffe45c"/>
+          <polygon points="${starPts(112, 314, 6.5, 3)}" fill="#ffe45c"/>
+          <polygon points="${starPts(148, 324, 6.5, 3)}" fill="#ffe45c"/>
+          <polygon points="${starPts(130, 248, 6, 2.8)}" fill="#ffe45c"/>
+        `)
+      },
+      {
+        id: 'pollera-y-calcitas',
+        kind: 'skirt',
+        render: () => `
+          ${renderCalcitas('#8e64f7', '#5a32bd', `
+            <circle cx="112" cy="312" r="3" fill="#fff"/>
+            <circle cx="148" cy="322" r="3" fill="#fff"/>
+          `)}
+          ${renderPollera('#ff73b3', '#cc2f7a', `
+            <line x1="115" y1="240" x2="103" y2="294" stroke="#cc2f7a" stroke-width="2" opacity="0.45"/>
+            <line x1="130" y1="240" x2="130" y2="297" stroke="#cc2f7a" stroke-width="2" opacity="0.45"/>
+            <line x1="145" y1="240" x2="157" y2="294" stroke="#cc2f7a" stroke-width="2" opacity="0.45"/>
+          `, 288)}
+        `
+      },
+      {
+        id: 'calcitas-arcoiris',
+        kind: 'leggings',
+        render: () => renderCalcitas('#ff85a2', '#b84b8c', `
+          <rect x="95" y="242" width="70" height="16" fill="#ff7096"/>
+          <rect x="95" y="258" width="70" height="16" fill="#ffb75e"/>
+          <rect x="95" y="274" width="70" height="16" fill="#ffe45c"/>
+          <rect x="95" y="290" width="70" height="16" fill="#7ae582"/>
+          <rect x="95" y="306" width="70" height="16" fill="#64ccf5"/>
+          <rect x="95" y="322" width="70" height="22" fill="#b388ff"/>
+        `)
+      },
+      {
+        id: 'pollera-violeta-plisada',
+        kind: 'skirt',
+        render: () => renderPollera('#a97cff', '#6638cc', `
+          <line x1="112" y1="240" x2="98" y2="295" stroke="#6638cc" stroke-width="2.4" opacity="0.5"/>
+          <line x1="124" y1="240" x2="119" y2="298" stroke="#6638cc" stroke-width="2.4" opacity="0.5"/>
+          <line x1="136" y1="240" x2="141" y2="298" stroke="#6638cc" stroke-width="2.4" opacity="0.5"/>
+          <line x1="148" y1="240" x2="162" y2="295" stroke="#6638cc" stroke-width="2.4" opacity="0.5"/>
+          <polygon points="${starPts(102, 282, 5.5, 2.5)}" fill="#ffe45c"/>
+          <polygon points="${starPts(130, 286, 5.5, 2.5)}" fill="#ffe45c"/>
+          <polygon points="${starPts(158, 282, 5.5, 2.5)}" fill="#ffe45c"/>
+        `)
+      },
+      {
+        id: 'pollera-flores-amarilla',
+        kind: 'skirt',
+        render: () => renderPollera('#ffd84d', '#d49600', `
+          <g transform="translate(106,274)"><circle r="5" fill="#fff"/><circle cx="6" r="5" fill="#fff"/><circle cy="6" r="5" fill="#fff"/><circle cx="3" cy="3" r="3.5" fill="#ff70a6"/></g>
+          <g transform="translate(148,266)"><circle r="5" fill="#fff"/><circle cx="6" r="5" fill="#fff"/><circle cy="6" r="5" fill="#fff"/><circle cx="3" cy="3" r="3.5" fill="#ff70a6"/></g>
+          <g transform="translate(128,284)"><circle r="4.5" fill="#fff"/><circle cx="5" r="4.5" fill="#fff"/><circle cy="5" r="4.5" fill="#fff"/><circle cx="2.5" cy="2.5" r="3" fill="#64ccf5"/></g>
+        `)
+      },
+      {
+        id: 'calcitas-celestes-lunares',
+        kind: 'leggings',
+        render: () => renderCalcitas('#4cc9f0', '#1a8cb8', `
+          <circle cx="110" cy="264" r="4.5" fill="#fff" opacity="0.9"/>
+          <circle cx="148" cy="268" r="4.5" fill="#fff" opacity="0.9"/>
+          <circle cx="115" cy="292" r="4.5" fill="#fff" opacity="0.9"/>
+          <circle cx="144" cy="298" r="4.5" fill="#fff" opacity="0.9"/>
+          <circle cx="110" cy="322" r="4.5" fill="#fff" opacity="0.9"/>
+          <circle cx="150" cy="326" r="4.5" fill="#fff" opacity="0.9"/>
+        `)
+      },
+      {
+        id: 'pollera-jean',
+        kind: 'skirt',
+        render: () => renderPollera('#5288d9', '#2b589e', `
+          <path d="M84 287 Q130 299 176 287" fill="none" stroke="#ffd166" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle cx="130" cy="235" r="3.2" fill="#ffd166"/>
+          <path d="${heartPath(106, 266, 5.5)}" fill="#ff85b3"/>
+          <path d="${heartPath(154, 266, 5.5)}" fill="#ff85b3"/>
+        `, 288)
+      },
+      {
+        id: 'pollera-roja-lunares',
+        kind: 'skirt',
+        render: () => renderPollera('#ff4d6d', '#c9184a', `
+          <circle cx="105" cy="262" r="5" fill="#fff"/>
+          <circle cx="130" cy="256" r="5" fill="#fff"/>
+          <circle cx="155" cy="262" r="5" fill="#fff"/>
+          <circle cx="94" cy="284" r="5.5" fill="#fff"/>
+          <circle cx="119" cy="284" r="5.5" fill="#fff"/>
+          <circle cx="143" cy="284" r="5.5" fill="#fff"/>
+          <circle cx="166" cy="284" r="5.5" fill="#fff"/>
+        `)
+      },
+      {
+        id: 'calcitas-turquesa',
+        kind: 'leggings',
+        render: () => renderCalcitas('#2ec4b6', '#16877c', `
+          <path d="M104 334 L121 334" stroke="#ffe45c" stroke-width="4"/>
+          <path d="M139 334 L156 334" stroke="#ffe45c" stroke-width="4"/>
+        `)
+      }
+    ];
+
+    // --- GIRL TOPS & DRESSES (Vestidos de princesa, vestidos divertidos, remeras) ---
+    function renderGirlTee(color, stroke, motifSvg = '') {
+      return `
+        <g>
+          <!-- Puff short sleeves -->
+          <ellipse cx="91" cy="176" rx="14" ry="13" fill="${color}" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="169" cy="176" rx="14" ry="13" fill="${color}" stroke="${stroke}" stroke-width="3"/>
+          <!-- Shirt body -->
+          <path d="M97 161 Q114 155 130 164 Q146 155 163 161 L160 236 Q130 242 100 236 Z"
+                fill="${color}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Cute collar -->
+          <path d="M116 159 Q130 172 144 159" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          ${motifSvg}
+        </g>`;
+    }
+
+    const GIRL_TOPS = [
+      {
+        id: 'none',
+        isDress: false,
+        render: () => ''
+      },
+      {
+        id: 'vestido-princesa-rosa',
+        isDress: true,
+        fullLength: true,
+        render: () => `
+          <g>
+            <!-- Puff sleeves -->
+            <circle cx="91" cy="174" r="14" fill="#ff8ec4" stroke="#d63384" stroke-width="3"/>
+            <circle cx="169" cy="174" r="14" fill="#ff8ec4" stroke="#d63384" stroke-width="3"/>
+            <!-- Royal ballgown skirt -->
+            <path d="M101 226 L159 226 L202 332 Q130 352 58 332 Z" fill="#ff66ad" stroke="#c92b72" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M108 228 L152 228 L176 334 Q130 344 84 334 Z" fill="#ffa3cf" opacity="0.65"/>
+            <!-- Bodice -->
+            <path d="M97 162 Q130 170 163 162 L158 228 Q130 235 102 228 Z" fill="#ff4d94" stroke="#c92b72" stroke-width="3.2"/>
+            <!-- Waist ribbon + bow -->
+            <rect x="99" y="220" width="62" height="11" rx="5" fill="#ffe066" stroke="#d49300" stroke-width="2.4"/>
+            <circle cx="130" cy="225" r="6" fill="#ffbe26" stroke="#d49300" stroke-width="2"/>
+            <!-- Sparkles on dress -->
+            <polygon points="${starPts(130, 194, 8, 3.6)}" fill="#fff59d"/>
+            <polygon points="${starPts(96, 304, 6, 2.8)}" fill="#fff"/>
+            <polygon points="${starPts(130, 316, 7, 3)}" fill="#fff59d"/>
+            <polygon points="${starPts(164, 304, 6, 2.8)}" fill="#fff"/>
+          </g>`
+      },
+      {
+        id: 'remera-rosa-corazon',
+        isDress: false,
+        render: () => renderGirlTee('#ff7eb6', '#d63384', `
+          <path d="${heartPath(130, 200, 14)}" fill="#ffffff"/>
+          <path d="${heartPath(130, 200, 8)}" fill="#ffe066"/>
+        `)
+      },
+      {
+        id: 'vestido-violeta-estrellas',
+        isDress: true,
+        fullLength: false,
+        render: () => `
+          <g>
+            <ellipse cx="91" cy="175" rx="13" ry="12" fill="#b388ff" stroke="#6c3fd1" stroke-width="3"/>
+            <ellipse cx="169" cy="175" rx="13" ry="12" fill="#b388ff" stroke="#6c3fd1" stroke-width="3"/>
+            <path d="M101 226 L159 226 L186 304 Q130 320 74 304 Z" fill="#9b6bff" stroke="#6234cc" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M97 162 Q130 170 163 162 L158 228 Q130 233 102 228 Z" fill="#b388ff" stroke="#6234cc" stroke-width="3.2"/>
+            <rect x="100" y="221" width="60" height="9" rx="4.5" fill="#ff7eb6" stroke="#c92b72" stroke-width="2"/>
+            <polygon points="${starPts(130, 194, 8, 3.8)}" fill="#ffe45c"/>
+            <polygon points="${starPts(104, 276, 7, 3.2)}" fill="#ffe45c"/>
+            <polygon points="${starPts(130, 290, 8, 3.6)}" fill="#ffffff"/>
+            <polygon points="${starPts(156, 276, 7, 3.2)}" fill="#ffe45c"/>
+          </g>`
+      },
+      {
+        id: 'remera-celeste-arcoiris',
+        isDress: false,
+        render: () => renderGirlTee('#64ccf5', '#1d8ec4', `
+          <path d="M112 206 A18 18 0 0 1 148 206" fill="none" stroke="#ff5fa2" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M116 206 A14 14 0 0 1 144 206" fill="none" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M120 206 A10 10 0 0 1 140 206" fill="none" stroke="#6ce588" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="111" cy="208" r="5" fill="#fff"/><circle cx="149" cy="208" r="5" fill="#fff"/>
+        `)
+      },
+      {
+        id: 'vestido-celeste-hielo',
+        isDress: true,
+        fullLength: true,
+        render: () => `
+          <g>
+            <!-- Shimmering sleeves -->
+            <path d="M97 166 L74 214 L87 220 L102 184 Z" fill="#a8ebff" stroke="#2d9cdb" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M163 166 L186 214 L173 220 L158 184 Z" fill="#a8ebff" stroke="#2d9cdb" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M101 224 L159 224 L196 334 Q130 350 64 334 Z" fill="#5cd1ff" stroke="#1b87ba" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M97 162 Q130 172 163 162 L158 226 Q130 233 102 226 Z" fill="#38b6f2" stroke="#1b87ba" stroke-width="3.2"/>
+            <!-- Snowflake crystal -->
+            <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round">
+              <line x1="130" y1="184" x2="130" y2="206"/>
+              <line x1="119" y1="195" x2="141" y2="195"/>
+              <line x1="122" y1="187" x2="138" y2="203"/>
+              <line x1="138" y1="187" x2="122" y2="203"/>
+            </g>
+            <circle cx="102" cy="290" r="4" fill="#fff" opacity="0.9"/>
+            <circle cx="130" cy="306" r="5" fill="#fff" opacity="0.9"/>
+            <circle cx="158" cy="290" r="4" fill="#fff" opacity="0.9"/>
+          </g>`
+      },
+      {
+        id: 'remera-lila-mariposa',
+        isDress: false,
+        render: () => renderGirlTee('#c89eff', '#7c47cc', `
+          <g transform="translate(130, 198)">
+            <ellipse cx="-10" cy="-4" rx="9" ry="7" fill="#ff7eb6" stroke="#fff" stroke-width="1.6"/>
+            <ellipse cx="10" cy="-4" rx="9" ry="7" fill="#ff7eb6" stroke="#fff" stroke-width="1.6"/>
+            <ellipse cx="-8" cy="6" rx="7" ry="6" fill="#ffe066" stroke="#fff" stroke-width="1.6"/>
+            <ellipse cx="8" cy="6" rx="7" ry="6" fill="#ffe066" stroke="#fff" stroke-width="1.6"/>
+            <rect x="-2.2" y="-9" width="4.4" height="19" rx="2.2" fill="#5e2d91"/>
+          </g>
+        `)
+      },
+      {
+        id: 'vestido-arcoiris',
+        isDress: true,
+        fullLength: false,
+        render: () => {
+          const clipId = `girlRainbowDressClip-${++clipSeq}`;
+          return `
+          <g>
+            <defs>
+              <clipPath id="${clipId}">
+                <path d="M101 224 L159 224 L188 304 Q130 320 72 304 Z"/>
+              </clipPath>
+            </defs>
+            <ellipse cx="91" cy="175" rx="13" ry="12" fill="#ff85b3" stroke="#cc3374" stroke-width="3"/>
+            <ellipse cx="169" cy="175" rx="13" ry="12" fill="#64ccf5" stroke="#1e8ec4" stroke-width="3"/>
+            <path d="M101 224 L159 224 L188 304 Q130 320 72 304 Z" fill="#fff"/>
+            <g clip-path="url(#${clipId})">
+              <rect x="65" y="224" width="130" height="18" fill="#ff6b9d"/>
+              <rect x="65" y="242" width="130" height="18" fill="#ffb75e"/>
+              <rect x="65" y="260" width="130" height="18" fill="#ffe45c"/>
+              <rect x="65" y="278" width="130" height="18" fill="#7ae582"/>
+              <rect x="65" y="296" width="130" height="24" fill="#64ccf5"/>
+            </g>
+            <path d="M101 224 L159 224 L188 304 Q130 320 72 304 Z" fill="none" stroke="#9e479c" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M97 162 Q130 170 163 162 L158 226 Q130 232 102 226 Z" fill="#ffffff" stroke="#9e479c" stroke-width="3.2"/>
+            <path d="${heartPath(130, 196, 11)}" fill="#ff5fa2"/>
+          </g>`;
+        }
+      },
+      {
+        id: 'remera-amarilla-sol',
+        isDress: false,
+        render: () => renderGirlTee('#ffe066', '#d49300', `
+          <circle cx="130" cy="198" r="11" fill="#ff9f1c"/>
+          <circle cx="130" cy="198" r="15" fill="none" stroke="#ff9f1c" stroke-width="3" stroke-dasharray="4 5"/>
+          <circle cx="126" cy="196" r="1.5" fill="#fff"/>
+          <circle cx="134" cy="196" r="1.5" fill="#fff"/>
+          <path d="M126 201 Q130 205 134 201" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        `)
+      },
+      {
+        id: 'vestido-amarillo-flores',
+        isDress: true,
+        fullLength: false,
+        render: () => `
+          <g>
+            <ellipse cx="91" cy="175" rx="13" ry="12" fill="#ffe066" stroke="#d49300" stroke-width="3"/>
+            <ellipse cx="169" cy="175" rx="13" ry="12" fill="#ffe066" stroke="#d49300" stroke-width="3"/>
+            <path d="M101 224 L159 224 L186 302 Q130 318 74 302 Z" fill="#ffda47" stroke="#d49300" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M97 162 Q130 170 163 162 L158 226 Q130 232 102 226 Z" fill="#ffe878" stroke="#d49300" stroke-width="3.2"/>
+            <rect x="100" y="220" width="60" height="9" rx="4" fill="#6ce588" stroke="#2d9c4b" stroke-width="2"/>
+            <g transform="translate(106,274)"><circle r="5" fill="#ff7eb6"/><circle cx="6" r="5" fill="#ff7eb6"/><circle cy="6" r="5" fill="#ff7eb6"/><circle cx="3" cy="3" r="3.5" fill="#fff"/></g>
+            <g transform="translate(148,274)"><circle r="5" fill="#ff7eb6"/><circle cx="6" r="5" fill="#ff7eb6"/><circle cy="6" r="5" fill="#ff7eb6"/><circle cx="3" cy="3" r="3.5" fill="#fff"/></g>
+            <g transform="translate(127,290)"><circle r="5" fill="#ffffff"/><circle cx="6" r="5" fill="#ffffff"/><circle cy="6" r="5" fill="#ffffff"/><circle cx="3" cy="3" r="3.5" fill="#ff7eb6"/></g>
+          </g>`
+      },
+      {
+        id: 'remera-coral-estrella',
+        isDress: false,
+        render: () => renderGirlTee('#ff8c69', '#d14d28', `
+          <polygon points="${starPts(130, 198, 14, 6.5)}" fill="#ffe45c" stroke="#fff" stroke-width="2"/>
+        `)
+      },
+      {
+        id: 'remera-blanca-flores',
+        isDress: false,
+        render: () => renderGirlTee('#ffffff', '#c77dff', `
+          <g transform="translate(116,192)"><circle r="4.5" fill="#ff7eb6"/><circle cx="5" r="4.5" fill="#ff7eb6"/><circle cy="5" r="4.5" fill="#ff7eb6"/><circle cx="2.5" cy="2.5" r="3" fill="#ffe45c"/></g>
+          <g transform="translate(140,196)"><circle r="4.5" fill="#64ccf5"/><circle cx="5" r="4.5" fill="#64ccf5"/><circle cy="5" r="4.5" fill="#64ccf5"/><circle cx="2.5" cy="2.5" r="3" fill="#ffe45c"/></g>
+          <g transform="translate(128,210)"><circle r="4.5" fill="#b388ff"/><circle cx="5" r="4.5" fill="#b388ff"/><circle cy="5" r="4.5" fill="#b388ff"/><circle cx="2.5" cy="2.5" r="3" fill="#ffe45c"/></g>
+        `)
+      }
+    ];
+
+    // --- GIRL SHOES ---
+    function renderShoesPair(mainColor, strokeColor, soleColor, accentSvg = '', isBoot = false) {
+      const topY = isBoot ? 324 : 338;
+      return `
+        <g>
+          <!-- Left shoe -->
+          <path d="M101 ${topY} L124 ${topY} L125 358 Q125 366 112 366 L93 366 Q84 366 86 355 Q88 345 101 344 Z"
+                fill="${mainColor}" stroke="${strokeColor}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M87 361 L124 361 L124 366 L92 366 Q87 366 87 361 Z" fill="${soleColor}"/>
+          <!-- Right shoe -->
+          <path d="M136 ${topY} L159 ${topY} L159 344 Q172 345 174 355 Q176 366 167 366 L148 366 Q135 366 135 358 Z"
+                fill="${mainColor}" stroke="${strokeColor}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M136 361 L173 361 Q173 366 168 366 L136 366 Z" fill="${soleColor}"/>
+          ${accentSvg}
+        </g>`;
+    }
+
+    const GIRL_SHOES = [
+      {
+        id: 'none',
+        render: () => ''
+      },
+      {
+        id: 'zapatitos-princesa-rosa',
+        render: () => renderShoesPair('#ff5fa2', '#c92b72', '#ffe0f0', `
+          <circle cx="106" cy="350" r="4" fill="#ffe45c"/>
+          <circle cx="154" cy="350" r="4" fill="#ffe45c"/>
+        `)
+      },
+      {
+        id: 'zapatillas-violetas',
+        render: () => renderShoesPair('#9b6bff', '#5c2ec4', '#ffffff', `
+          <line x1="103" y1="347" x2="115" y2="347" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="101" y1="353" x2="113" y2="353" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="145" y1="347" x2="157" y2="347" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="147" y1="353" x2="159" y2="353" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        `)
+      },
+      {
+        id: 'zapatitos-dorados',
+        render: () => renderShoesPair('#ffd23f', '#c98a00', '#fff3b0', `
+          <polygon points="${starPts(105, 351, 5.5, 2.5)}" fill="#fff"/>
+          <polygon points="${starPts(155, 351, 5.5, 2.5)}" fill="#fff"/>
+        `)
+      },
+      {
+        id: 'botitas-turquesa',
+        render: () => renderShoesPair('#2ec4b6', '#147d73', '#ffffff', `
+          <path d="${heartPath(112, 336, 4.5)}" fill="#ff7eb6"/>
+          <path d="${heartPath(148, 336, 4.5)}" fill="#ff7eb6"/>
+        `, true)
+      },
+      {
+        id: 'zapatillas-rojas',
+        render: () => renderShoesPair('#ff4d6d', '#b81d3c', '#ffffff', `
+          <circle cx="94" cy="356" r="4" fill="#fff"/>
+          <circle cx="166" cy="356" r="4" fill="#fff"/>
+        `)
+      },
+      {
+        id: 'botitas-rosas',
+        render: () => renderShoesPair('#ff85c0', '#c92b72', '#ffe066', `
+          <line x1="103" y1="333" x2="122" y2="333" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="138" y1="333" x2="157" y2="333" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        `, true)
+      }
+    ];
+
+    // --- BOY HEAD ACCESSORIES (Gorras, coronas, anteojos, gorro) ---
+    const BOY_HEAD = [
+      {
+        id: 'none',
+        render: () => ''
+      },
+      {
+        id: 'gorra-roja',
+        render: () => `
+          <g>
+            <path d="M88 84 A42 36 0 0 1 172 84 Z" fill="#ff4d4d" stroke="#b81d1d" stroke-width="3.2"/>
+            <path d="M86 84 Q130 74 186 86 Q168 95 130 88 Q98 88 86 84 Z" fill="#d92b2b" stroke="#9e1414" stroke-width="2.8"/>
+            <circle cx="130" cy="48" r="4.5" fill="#ffe066" stroke="#b81d1d" stroke-width="2"/>
+            <polygon points="${starPts(130, 68, 7, 3.2)}" fill="#ffe066"/>
+          </g>`
+      },
+      {
+        id: 'gorra-azul',
+        render: () => `
+          <g>
+            <path d="M88 84 A42 36 0 0 1 172 84 Z" fill="#38a3f1" stroke="#186cb0" stroke-width="3.2"/>
+            <path d="M86 84 Q130 74 186 86 Q168 95 130 88 Q98 88 86 84 Z" fill="#1e80cc" stroke="#12558c" stroke-width="2.8"/>
+            <path d="M130 58 L124 70 L132 70 L127 79 L139 67 L131 67 Z" fill="#ffe45c"/>
+          </g>`
+      },
+      {
+        id: 'corona-rey',
+        render: () => `
+          <g>
+            <path d="M96 72 L93 38 L112 54 L130 30 L148 54 L167 38 L164 72 Z" fill="#ffd23f" stroke="#cc8800" stroke-width="3.2" stroke-linejoin="round"/>
+            <rect x="96" y="66" width="68" height="10" rx="5" fill="#ffb703" stroke="#cc8800" stroke-width="2.6"/>
+            <circle cx="130" cy="58" r="5.5" fill="#ff4d4d" stroke="#a61c1c" stroke-width="1.8"/>
+            <circle cx="110" cy="61" r="4" fill="#38a3f1" stroke="#176cb0" stroke-width="1.6"/>
+            <circle cx="150" cy="61" r="4" fill="#38a3f1" stroke="#176cb0" stroke-width="1.6"/>
+          </g>`
+      },
+      {
+        id: 'gorra-verde',
+        render: () => `
+          <g>
+            <path d="M88 84 A42 36 0 0 1 172 84 Z" fill="#38c976" stroke="#1a8748" stroke-width="3.2"/>
+            <path d="M74 86 Q130 74 174 84 Q162 88 130 88 Q92 95 74 86 Z" fill="#22a85b" stroke="#13703b" stroke-width="2.8"/>
+            <circle cx="130" cy="68" r="6" fill="#fff"/>
+          </g>`
+      },
+      {
+        id: 'anteojos-sol',
+        render: () => `
+          <g>
+            <line x1="87" y1="103" x2="96" y2="104" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="164" y1="104" x2="173" y2="103" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="96" y="96" width="29" height="19" rx="7" fill="#2c3552" stroke="#161b2e" stroke-width="3"/>
+            <rect x="135" y="96" width="29" height="19" rx="7" fill="#2c3552" stroke="#161b2e" stroke-width="3"/>
+            <line x1="125" y1="104" x2="135" y2="104" stroke="#161b2e" stroke-width="3.5"/>
+            <line x1="102" y1="102" x2="109" y2="109" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="141" y1="102" x2="148" y2="109" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+          </g>`
+      },
+      {
+        id: 'gorro-lana',
+        render: () => `
+          <g>
+            <circle cx="130" cy="40" r="10" fill="#ffe066" stroke="#d49300" stroke-width="2.6"/>
+            <path d="M88 83 A42 38 0 0 1 172 83 Z" fill="#ff7a33" stroke="#bf4a0d" stroke-width="3.2"/>
+            <path d="M94 68 Q130 62 166 68" fill="none" stroke="#ffe066" stroke-width="7"/>
+            <rect x="85" y="76" width="90" height="14" rx="7" fill="#ff9f43" stroke="#bf4a0d" stroke-width="3"/>
+          </g>`
+      }
+    ];
+
+    // --- BOY TOPS (Remeras y buzos de distintos colores!) ---
+    function renderBoyTee(bodyColor, strokeColor, sleeveColor = null, motifSvg = '') {
+      const sColor = sleeveColor || bodyColor;
+      return `
+        <g>
+          <!-- Short sleeves -->
+          <path d="M98 162 L76 184 L89 198 L104 184 Z" fill="${sColor}" stroke="${strokeColor}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M162 162 L184 184 L171 198 L156 184 Z" fill="${sColor}" stroke="${strokeColor}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Shirt torso -->
+          <path d="M96 161 Q113 155 130 164 Q147 155 164 161 L162 238 Q130 242 98 238 Z"
+                fill="${bodyColor}" stroke="${strokeColor}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Collar -->
+          <path d="M115 159 Q130 173 145 159" fill="none" stroke="${strokeColor}" stroke-width="3.2" stroke-linecap="round"/>
+          ${motifSvg}
+        </g>`;
+    }
+
+    const BOY_TOPS = [
+      {
+        id: 'none',
+        render: () => ''
+      },
+      {
+        id: 'remera-roja-estrella',
+        render: () => renderBoyTee('#ff4d4d', '#b81d1d', '#ff4d4d', `
+          <polygon points="${starPts(130, 200, 15, 7)}" fill="#ffe066" stroke="#cc8800" stroke-width="2"/>
+        `)
+      },
+      {
+        id: 'remera-azul-rayas',
+        render: () => renderBoyTee('#38a3f1', '#186cb0', '#38a3f1', `
+          <rect x="100" y="182" width="60" height="9" fill="#ffffff" opacity="0.9"/>
+          <rect x="99" y="200" width="62" height="9" fill="#ffe066" opacity="0.95"/>
+          <rect x="99" y="218" width="62" height="9" fill="#ffffff" opacity="0.9"/>
+        `)
+      },
+      {
+        id: 'remera-verde-dino',
+        render: () => renderBoyTee('#38c976', '#188547', '#38c976', `
+          <!-- Cute simplified dinosaur silhouette -->
+          <g fill="#ffe066" stroke="#188547" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M116 214 L116 202 Q116 192 126 192 L131 192 L131 184 Q131 178 139 178 Q145 178 145 184 L145 189 L140 189 L140 214 L134 214 L134 206 L124 206 L124 214 Z"/>
+            <circle cx="140" cy="182" r="1.4" fill="#188547"/>
+          </g>
+        `)
+      },
+      {
+        id: 'remera-amarilla-sol',
+        render: () => renderBoyTee('#ffd84d', '#cc8d00', '#ffd84d', `
+          <circle cx="130" cy="199" r="12" fill="#ff7a33"/>
+          <circle cx="130" cy="199" r="16" fill="none" stroke="#ff7a33" stroke-width="3" stroke-dasharray="4 5"/>
+        `)
+      },
+      {
+        id: 'remera-naranja-rayo',
+        render: () => renderBoyTee('#ff8c38', '#c4520c', '#ff8c38', `
+          <path d="M134 182 L119 201 L130 201 L125 219 L142 197 L131 197 Z" fill="#ffe45c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        `)
+      },
+      {
+        id: 'remera-violeta-cohete',
+        render: () => renderBoyTee('#8c5cf7', '#5529ba', '#8c5cf7', `
+          <g transform="translate(130, 200)">
+            <path d="M0 -16 Q9 -6 8 9 L-8 9 Q-9 -6 0 -16 Z" fill="#ffffff" stroke="#5529ba" stroke-width="1.8"/>
+            <circle cx="0" cy="-3" r="4" fill="#4cc9f0"/>
+            <path d="M-8 4 L-14 11 L-8 10 Z" fill="#ff4d6d"/>
+            <path d="M8 4 L14 11 L8 10 Z" fill="#ff4d6d"/>
+            <path d="M-4 10 L0 18 L4 10 Z" fill="#ffe066"/>
+          </g>
+        `)
+      },
+      {
+        id: 'remera-celeste-nube',
+        render: () => renderBoyTee('#5cd1ff', '#1b87ba', '#5cd1ff', `
+          <g fill="#ffffff">
+            <circle cx="120" cy="202" r="8"/><circle cx="130" cy="196" r="10"/><circle cx="141" cy="202" r="8"/>
+            <rect x="118" y="201" width="24" height="9" rx="4"/>
+          </g>
+        `)
+      },
+      {
+        id: 'remera-blanca-mangas-verdes',
+        render: () => renderBoyTee('#ffffff', '#229954', '#38c976', `
+          <circle cx="130" cy="200" r="13" fill="#ffffff" stroke="#2c3552" stroke-width="2.4"/>
+          <polygon points="${starPts(130, 200, 7, 5)}" fill="#2c3552"/>
+        `)
+      },
+      {
+        id: 'buzo-capucha',
+        render: () => `
+          <g>
+            <!-- Long sleeves -->
+            <path d="M97 163 L67 216 L80 224 L104 185 Z" fill="#2d7dd2" stroke="#184d8c" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M163 163 L193 216 L180 224 L156 185 Z" fill="#2d7dd2" stroke="#184d8c" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- Hoodie body -->
+            <path d="M96 161 Q130 169 164 161 L162 239 Q130 243 98 239 Z" fill="#ff595e" stroke="#b8242a" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- Kangaroo pocket -->
+            <path d="M111 214 L149 214 L153 234 L107 234 Z" fill="#d93b40" stroke="#b8242a" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Strings -->
+            <line x1="123" y1="168" x2="123" y2="190" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <line x1="137" y1="168" x2="137" y2="190" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </g>`
+      },
+      {
+        id: 'remera-turquesa-feliz',
+        render: () => renderBoyTee('#2ec4b6', '#147d73', '#2ec4b6', `
+          <circle cx="130" cy="199" r="13" fill="#ffe066" stroke="#c98800" stroke-width="2"/>
+          <circle cx="125" cy="196" r="2" fill="#5e3a00"/>
+          <circle cx="135" cy="196" r="2" fill="#5e3a00"/>
+          <path d="M124 202 Q130 208 136 202" fill="none" stroke="#5e3a00" stroke-width="2.2" stroke-linecap="round"/>
+        `)
+      },
+      {
+        id: 'remera-rosa-coral',
+        render: () => renderBoyTee('#ff6b8b', '#c92b52', '#ff6b8b', `
+          <polygon points="${starPts(118, 198, 7, 3.2)}" fill="#ffe45c"/>
+          <polygon points="${starPts(133, 190, 6, 2.8)}" fill="#ffffff"/>
+          <polygon points="${starPts(143, 206, 8, 3.6)}" fill="#64ccf5"/>
+        `)
+      }
+    ];
+
+    // --- BOY BOTTOMS (Pantalones y shorts de muchos colores!) ---
+    function renderBoyPants(color, stroke, detailSvg = '', isShort = false) {
+      const len = isShort ? 292 : 342;
+      return `
+        <g>
+          <path d="M99 231 L161 231 L162 ${len} L134 ${len} L133 266 L127 266 L126 ${len} L98 ${len} Z"
+                fill="${color}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+          <rect x="98" y="229" width="64" height="11" rx="4.5" fill="${stroke}" opacity="0.35"/>
+          <circle cx="130" cy="235" r="3" fill="#ffe066"/>
+          ${detailSvg}
+        </g>`;
+    }
+
+    const BOY_BOTTOMS = [
+      {
+        id: 'none',
+        render: () => ''
+      },
+      {
+        id: 'jean-azul',
+        render: () => renderBoyPants('#4379c9', '#234c8a', `
+          <path d="M100 246 Q109 252 114 242" fill="none" stroke="#ffd166" stroke-width="2"/>
+          <path d="M160 246 Q151 252 146 242" fill="none" stroke="#ffd166" stroke-width="2"/>
+          <line x1="130" y1="241" x2="130" y2="262" stroke="#234c8a" stroke-width="2.2"/>
+        `)
+      },
+      {
+        id: 'pantalon-rojo-deportivo',
+        render: () => renderBoyPants('#ff4d4d', '#b81d1d', `
+          <line x1="103" y1="242" x2="103" y2="338" stroke="#ffffff" stroke-width="4"/>
+          <line x1="157" y1="242" x2="157" y2="338" stroke="#ffffff" stroke-width="4"/>
+        `)
+      },
+      {
+        id: 'pantalon-verde',
+        render: () => renderBoyPants('#38c976', '#188547', `
+          <rect x="103" y="286" width="17" height="14" rx="5" fill="#23a35a" stroke="#188547" stroke-width="2"/>
+          <rect x="140" y="286" width="17" height="14" rx="5" fill="#23a35a" stroke="#188547" stroke-width="2"/>
+        `)
+      },
+      {
+        id: 'pantalon-amarillo',
+        render: () => renderBoyPants('#ffd84d', '#cc8d00', `
+          <rect x="100" y="276" width="13" height="17" rx="3" fill="#ffbe26" stroke="#cc8d00" stroke-width="2"/>
+          <rect x="147" y="276" width="13" height="17" rx="3" fill="#ffbe26" stroke="#cc8d00" stroke-width="2"/>
+        `)
+      },
+      {
+        id: 'pantalon-violeta',
+        render: () => renderBoyPants('#8c5cf7', '#5529ba', `
+          <polygon points="${starPts(112, 294, 6, 2.8)}" fill="#ffe45c"/>
+          <polygon points="${starPts(148, 294, 6, 2.8)}" fill="#ffe45c"/>
+        `)
+      },
+      {
+        id: 'pantalon-naranja',
+        render: () => renderBoyPants('#ff8c38', '#c4520c', `
+          <line x1="100" y1="333" x2="124" y2="333" stroke="#ffe066" stroke-width="4"/>
+          <line x1="136" y1="333" x2="160" y2="333" stroke="#ffe066" stroke-width="4"/>
+        `)
+      },
+      {
+        id: 'pantalon-celeste',
+        render: () => renderBoyPants('#4cc9f0', '#1884ab', `
+          <line x1="103" y1="242" x2="103" y2="338" stroke="#ffe066" stroke-width="3.5" stroke-dasharray="7 6"/>
+          <line x1="157" y1="242" x2="157" y2="338" stroke="#ffe066" stroke-width="3.5" stroke-dasharray="7 6"/>
+        `)
+      },
+      {
+        id: 'jogger-gris',
+        render: () => renderBoyPants('#8e9aaf', '#525f75', `
+          <rect x="98" y="332" width="28" height="10" rx="4" fill="#38a3f1" stroke="#525f75" stroke-width="2"/>
+          <rect x="134" y="332" width="28" height="10" rx="4" fill="#38a3f1" stroke="#525f75" stroke-width="2"/>
+        `)
+      },
+      {
+        id: 'short-azul-marino',
+        render: () => renderBoyPants('#2d5fa8', '#173766', `
+          <line x1="100" y1="286" x2="125" y2="286" stroke="#64ccf5" stroke-width="4"/>
+          <line x1="135" y1="286" x2="160" y2="286" stroke="#64ccf5" stroke-width="4"/>
+        `, true)
+      },
+      {
+        id: 'short-verde-lima',
+        render: () => renderBoyPants('#6ede6a', '#2e9c2a', `
+          <line x1="103" y1="242" x2="103" y2="288" stroke="#ffe45c" stroke-width="4"/>
+          <line x1="157" y1="242" x2="157" y2="288" stroke="#ffe45c" stroke-width="4"/>
+        `, true)
+      }
+    ];
+
+    // --- BOY SHOES ---
+    const BOY_SHOES = [
+      {
+        id: 'none',
+        render: () => ''
+      },
+      {
+        id: 'zapatillas-rojas',
+        render: () => renderShoesPair('#ff4d4d', '#b81d1d', '#ffffff', `
+          <line x1="103" y1="348" x2="115" y2="348" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="145" y1="348" x2="157" y2="348" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        `)
+      },
+      {
+        id: 'zapatillas-azules',
+        render: () => renderShoesPair('#38a3f1', '#186cb0', '#ffffff', `
+          <circle cx="105" cy="353" r="4" fill="#ffe066"/>
+          <circle cx="155" cy="353" r="4" fill="#ffe066"/>
+        `)
+      },
+      {
+        id: 'zapatillas-verdes',
+        render: () => renderShoesPair('#38c976', '#188547', '#ffffff', `
+          <line x1="94" y1="355" x2="118" y2="355" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+          <line x1="142" y1="355" x2="166" y2="355" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+        `)
+      },
+      {
+        id: 'zapatillas-naranjas',
+        render: () => renderShoesPair('#ff8c38', '#c4520c', '#ffffff', `
+          <polygon points="${starPts(105, 353, 5, 2.3)}" fill="#fff"/>
+          <polygon points="${starPts(155, 353, 5, 2.3)}" fill="#fff"/>
+        `)
+      },
+      {
+        id: 'zapatillas-amarillas',
+        render: () => renderShoesPair('#ffd84d', '#cc8d00', '#38a3f1', `
+          <line x1="103" y1="348" x2="115" y2="348" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="145" y1="348" x2="157" y2="348" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        `)
+      },
+      {
+        id: 'botitas-aventurero',
+        render: () => renderShoesPair('#a6683c', '#693c1c', '#3d2514', `
+          <line x1="104" y1="336" x2="120" y2="336" stroke="#ffe066" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="140" y1="336" x2="156" y2="336" stroke="#ffe066" stroke-width="2.8" stroke-linecap="round"/>
+        `, true)
+      }
+    ];
+
+    // =========================================================================
+    // 5. FULL CHARACTER RENDERERS (MUJER & VARÓN)
+    // =========================================================================
+    function renderBaseBody(side, hair) {
+      const skin = '#ffd7ba';
+      const skinStroke = '#d99e77';
+      const isGirl = side === 'girl';
+
+      const backHair = isGirl
+        ? `<path d="M84 95 C72 132, 74 196, 86 218 C100 226, 160 226, 174 218 C186 196, 188 132, 176 95 C170 58, 90 58, 84 95 Z"
+                 fill="${hair.fill}" stroke="${hair.stroke}" stroke-width="3.4"/>`
+        : `<ellipse cx="130" cy="96" rx="47" ry="44" fill="${hair.fill}" stroke="${hair.stroke}" stroke-width="3.2"/>`;
+
+      const frontHair = isGirl
+        ? `<g>
+            <path d="M86 102 C88 68, 118 58, 130 62 C142 58, 172 68, 174 102 C164 88, 148 80, 130 85 C112 80, 96 88, 86 102 Z"
+                  fill="${hair.fill}" stroke="${hair.stroke}" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M104 75 Q118 69 130 74" fill="none" stroke="${hair.highlight}" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+          </g>`
+        : `<g>
+            <path d="M86 100 C87 65, 118 54, 140 60 C162 64, 174 78, 174 100 C164 87, 152 80, 140 84 C132 76, 116 78, 106 86 C98 83, 91 90, 86 100 Z"
+                  fill="${hair.fill}" stroke="${hair.stroke}" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M108 71 Q126 65 144 71" fill="none" stroke="${hair.highlight}" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+          </g>`;
+
+      const eyelashes = isGirl
+        ? `<path d="M104 101 L100 97 M156 101 L160 97" stroke="#2c2238" stroke-width="2.4" stroke-linecap="round"/>`
+        : '';
+
+      const underwear = isGirl
+        ? `<g>
+            <!-- Cute pink & white camisole (musculosa) -->
+            <path d="M107 163 L113 163 L113 177 L107 177 Z" fill="#ffffff" stroke="#ff85b8" stroke-width="2.2"/>
+            <path d="M147 163 L153 163 L153 177 L147 177 Z" fill="#ffffff" stroke="#ff85b8" stroke-width="2.2"/>
+            <path d="M104 176 Q130 183 156 176 L157 229 Q130 233 103 229 Z" fill="#ffffff" stroke="#ff85b8" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="${heartPath(130, 198, 6)}" fill="#ff85b8"/>
+            <!-- Cute matching shorts-underwear (bombachita) -->
+            <path d="M102 232 L158 232 L158 253 Q146 259 134 251 L130 248 L126 251 Q114 259 102 253 Z"
+                  fill="#ffe3f1" stroke="#ff85b8" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="102" y="231" width="56" height="6" rx="3" fill="#ff9ec9"/>
+          </g>`
+        : `<g>
+            <!-- Cute white & sky-blue athletic tank top (musculosa) -->
+            <path d="M106 163 L113 163 L113 176 L106 176 Z" fill="#ffffff" stroke="#5aa9e6" stroke-width="2.2"/>
+            <path d="M147 163 L154 163 L154 176 L147 176 Z" fill="#ffffff" stroke="#5aa9e6" stroke-width="2.2"/>
+            <path d="M103 175 Q130 183 157 175 L158 229 Q130 233 102 229 Z" fill="#ffffff" stroke="#5aa9e6" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="${starPts(130, 199, 6.5, 3)}" fill="#7fc8ff"/>
+            <!-- Cute sky-blue boxer shorts (calzoncillo) -->
+            <path d="M101 232 L159 232 L159 261 L134 261 L130 250 L126 261 L101 261 Z"
+                  fill="#cbeaff" stroke="#4a9ce0" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="101" y="231" width="58" height="7" rx="3" fill="#5aa9e6"/>
+          </g>`;
+
+      return {
+        shadow: `<ellipse cx="130" cy="367" rx="58" ry="11" fill="rgba(45, 32, 84, 0.14)"/>`,
+        backHair,
+        body: `
+          <g>
+            <!-- Arms (outline + fill) -->
+            <line x1="97" y1="170" x2="70" y2="225" stroke="${skinStroke}" stroke-width="22" stroke-linecap="round"/>
+            <line x1="97" y1="170" x2="70" y2="225" stroke="${skin}" stroke-width="16" stroke-linecap="round"/>
+            <line x1="163" y1="170" x2="190" y2="225" stroke="${skinStroke}" stroke-width="22" stroke-linecap="round"/>
+            <line x1="163" y1="170" x2="190" y2="225" stroke="${skin}" stroke-width="16" stroke-linecap="round"/>
+
+            <!-- Cute bare feet (covered when wearing shoes) -->
+            <ellipse cx="109" cy="353" rx="13" ry="8" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+            <ellipse cx="151" cy="353" rx="13" ry="8" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+
+            <!-- Legs -->
+            <rect x="102" y="236" width="21" height="114" rx="10" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+            <rect x="137" y="236" width="21" height="114" rx="10" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+
+            <!-- Torso base -->
+            <path d="M98 162 L162 162 L158 242 L102 242 Z" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+
+            <!-- Base Underwear (ropa interior) -->
+            ${underwear}
+
+            <!-- Neck -->
+            <rect x="121" y="142" width="18" height="24" rx="8" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+
+            <!-- Ears -->
+            <circle cx="87" cy="109" r="9" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+            <circle cx="173" cy="109" r="9" fill="${skin}" stroke="${skinStroke}" stroke-width="3"/>
+
+            <!-- Head -->
+            <ellipse cx="130" cy="106" rx="43" ry="42" fill="${skin}" stroke="${skinStroke}" stroke-width="3.2"/>
+
+            <!-- Face -->
+            <g class="eye-group">
+              <circle cx="113" cy="106" r="6.8" fill="#2c2238"/>
+              <circle cx="115.2" cy="103.5" r="2.4" fill="#ffffff"/>
+              <circle cx="111" cy="108.5" r="1.1" fill="#ffffff"/>
+              <circle cx="147" cy="106" r="6.8" fill="#2c2238"/>
+              <circle cx="149.2" cy="103.5" r="2.4" fill="#ffffff"/>
+              <circle cx="145" cy="108.5" r="1.1" fill="#ffffff"/>
+              ${eyelashes}
+            </g>
+            <!-- Cute eyebrows -->
+            <path d="M105 94 Q113 90 120 94" fill="none" stroke="${hair.stroke}" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M140 94 Q147 90 155 94" fill="none" stroke="${hair.stroke}" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Rosy cheeks -->
+            <ellipse cx="101" cy="117" rx="7.5" ry="4.5" fill="#ff8fab" opacity="0.52"/>
+            <ellipse cx="159" cy="117" rx="7.5" ry="4.5" fill="#ff8fab" opacity="0.52"/>
+            <!-- Tiny nose -->
+            <path d="M128 114 Q130 117 132 114" fill="none" stroke="${skinStroke}" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Happy smile -->
+            <path d="M119 124 Q130 135 141 124" fill="none" stroke="#c95d63" stroke-width="3.2" stroke-linecap="round"/>
+          </g>`,
+        frontHair
+      };
+    }
+
+    // =========================================================================
+    // 6. GAME STATE & RENDERING
+    // =========================================================================
+    const CATEGORIES = ['head', 'top', 'bottom', 'shoes'];
+
+    const CAT_ICONS = {
+      girl: {
+        head: '👑',
+        top: '👗',
+        bottom: `<svg viewBox="0 0 24 24" width="18" height="18" style="display:block"><path d="M7 4 L17 4 L21 19 Q12 22 3 19 Z" fill="#ff5fa2" stroke="#b81d66" stroke-width="2" stroke-linejoin="round"/><rect x="6.5" y="3" width="11" height="3.2" rx="1.5" fill="#b81d66"/></svg>`,
+        shoes: '👟'
+      },
+      boy: { head: '🧢', top: '👕', bottom: '👖', shoes: '👟' }
+    };
+
+    const CATALOG = {
+      girl: { head: GIRL_HEAD, top: GIRL_TOPS, bottom: GIRL_BOTTOMS, shoes: GIRL_SHOES },
+      boy:  { head: BOY_HEAD,  top: BOY_TOPS,  bottom: BOY_BOTTOMS,  shoes: BOY_SHOES }
+    };
+
+    const state = {
+      activeSide: 'girl',
+      activeRow: { girl: 1, boy: 1 }, // 0=head, 1=top, 2=bottom, 3=shoes
+      sceneIndex: 0,
+      hair: { girl: 0, boy: 0 },
+      // Start in cute underwear (index 0 = 'none') so Cami can dress them herself!
+      outfit: {
+        girl: { head: 0, top: 0, bottom: 0, shoes: 0 },
+        boy:  { head: 0, top: 0, bottom: 0, shoes: 0 }
+      }
+    };
+
+    function renderCharacter(side) {
+      const svgEl = document.getElementById(side === 'girl' ? 'girlSvg' : 'boySvg');
+      const hair = HAIR_PALETTES[side][state.hair[side]];
+      const base = renderBaseBody(side, hair);
+      const out = state.outfit[side];
+
+      const headItem = CATALOG[side].head[out.head];
+      const topItem = CATALOG[side].top[out.top];
+      const bottomItem = CATALOG[side].bottom[out.bottom];
+      const shoesItem = CATALOG[side].shoes[out.shoes];
+
+      // Note: Shoes drawn over bottoms, top/dress drawn over waist!
+      // If girl wears a dress: hide skirts underneath so nothing peeks out awkwardly,
+      // while still letting calcitas (leggings) peek out adorably under midi dresses!
+      const hideBottomUnderDress =
+        side === 'girl' &&
+        topItem.isDress &&
+        (topItem.fullLength || bottomItem.kind !== 'leggings');
+
+      svgEl.innerHTML = `
+        ${base.shadow}
+        ${base.backHair}
+        ${base.body}
+        ${base.frontHair}
+        ${hideBottomUnderDress ? '' : bottomItem.render()}
+        ${shoesItem.render()}
+        ${topItem.render()}
+        ${headItem.render()}
+      `;
+    }
+
+    function bounceCharacter(side) {
+      const wrap = document.getElementById(side === 'girl' ? 'girlWrap' : 'boyWrap');
+      wrap.classList.remove('bounce');
+      void wrap.offsetWidth;
+      wrap.classList.add('bounce');
+    }
+
+    function changeItem(side, catIndex, delta, sourceEl = null) {
+      const cat = CATEGORIES[catIndex];
+      const list = CATALOG[side][cat];
+      state.activeSide = side;
+      state.activeRow[side] = catIndex;
+
+      let nextIdx = (state.outfit[side][cat] + delta + list.length) % list.length;
+      state.outfit[side][cat] = nextIdx;
+
+      // Smart UX for Cami:
+      // If she picks a skirt or leggings on the girl while wearing a long princess ballgown
+      // (or picks a skirt while wearing any dress), automatically switch to a cute top
+      // so she immediately sees the skirt/calcita she chose!
+      if (side === 'girl' && cat === 'bottom') {
+        const pickedBottom = GIRL_BOTTOMS[nextIdx];
+        const currentTop = GIRL_TOPS[state.outfit.girl.top];
+        const needsTop =
+          pickedBottom.kind !== 'none' && (
+            (currentTop.isDress && currentTop.fullLength) ||
+            (currentTop.isDress && pickedBottom.kind === 'skirt')
+          );
+        if (needsTop) {
+          const nonDresses = GIRL_TOPS
+            .map((item, idx) => ({ item, idx }))
+            .filter(x => !x.item.isDress && x.item.id !== 'none');
+          const pick = nonDresses[nextIdx % nonDresses.length];
+          state.outfit.girl.top = pick.idx;
+        }
+      }
+
+      renderCharacter(side);
+      renderWardrobe(side);
+      updateSelectionUI();
+      bounceCharacter(side);
+      Sound.playCategory(cat, delta);
+
+      const wrap = document.getElementById(side === 'girl' ? 'girlWrap' : 'boyWrap');
+      const emojis = side === 'girl'
+        ? (cat === 'head' ? ['👑', '✨', '💖', '⭐'] : ['✨', '💖', '🌸', '⭐'])
+        : (cat === 'head' ? ['👑', '⭐', '✨', '⚡'] : ['✨', '⭐', '⚡', '💙']);
+      spawnSparkles(sourceEl || wrap, emojis, 8);
+    }
+
+    function randomizeSide(side, btnEl) {
+      state.activeSide = side;
+      CATEGORIES.forEach(cat => {
+        const list = CATALOG[side][cat];
+        // Pick real clothes (1..length-1) so dice always dresses them up!
+        const minIdx = list.length > 1 ? 1 : 0;
+        const span = list.length - minIdx;
+        let next = minIdx + Math.floor(Math.random() * span);
+        if (span > 1 && next === state.outfit[side][cat]) {
+          next = minIdx + ((next - minIdx + 1) % span);
+        }
+        state.outfit[side][cat] = next;
+      });
+      renderCharacter(side);
+      renderWardrobe(side);
+      updateSelectionUI();
+      bounceCharacter(side);
+      Sound.playRandom();
+      spawnSparkles(document.getElementById(side === 'girl' ? 'girlWrap' : 'boyWrap'), ['🎲', '✨', '⭐', '💖', '🌈'], 14);
+    }
+
+    function clearSide(side, btnEl) {
+      state.activeSide = side;
+      state.outfit[side] = { head: 0, top: 0, bottom: 0, shoes: 0 };
+      renderCharacter(side);
+      renderWardrobe(side);
+      updateSelectionUI();
+      bounceCharacter(side);
+      Sound.playPop();
+      spawnSparkles(btnEl || document.getElementById(side === 'girl' ? 'girlWrap' : 'boyWrap'), ['🧺', '✨', '💫'], 8);
+    }
+
+    function cycleHair(side, btnEl) {
+      state.activeSide = side;
+      const list = HAIR_PALETTES[side];
+      state.hair[side] = (state.hair[side] + 1) % list.length;
+      renderCharacter(side);
+      updateSelectionUI();
+      bounceCharacter(side);
+      Sound.playPop();
+      spawnSparkles(btnEl, ['✨', '💫', '⭐'], 8);
+    }
+
+    function renderScene() {
+      const scene = SCENES[state.sceneIndex];
+      const bg = document.getElementById('sceneBg');
+      bg.className = `scene-bg ${scene.className}`;
+      document.getElementById('sceneDecor').innerHTML = scene.decor;
+      document.getElementById('sceneBtn').textContent = scene.icon;
+    }
+
+    // =========================================================================
+    // 7. BUILD BIG VISIBLE CLOTHES ROWS ("EN FILA") NEXT TO EACH CHARACTER
+    // =========================================================================
+    function chevronSvg(dir) {
+      const pts = dir < 0 ? '18,4 7,13 18,22' : '8,4 19,13 8,22';
+      return `<svg class="arrow-chevron" viewBox="0 0 26 26" fill="none">
+        <polyline points="${pts}" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function getPreviewViewBox(cat, item) {
+      if (cat === 'head') {
+        if (item.id === 'heart-glasses' || item.id === 'anteojos-sol') return '80 88 100 42';
+        if (item.id === 'big-bow') return '116 42 74 52';
+        return '72 20 116 80';
+      }
+      if (cat === 'top') {
+        if (item.fullLength) return '52 152 156 202';
+        if (item.isDress) return '64 152 132 168';
+        if (item.id === 'buzo-capucha') return '60 154 140 94';
+        return '68 152 124 94';
+      }
+      if (cat === 'bottom') {
+        if (item.id === 'pollera-y-calcitas') return '70 225 120 124';
+        if (item.kind === 'skirt') return '68 225 124 88';
+        if (item.id.startsWith('short-')) return '88 225 84 74';
+        return '86 225 88 124';
+      }
+      if (cat === 'shoes') {
+        if (item.id.startsWith('botitas-')) return '78 318 104 56';
+        return '78 332 104 42';
+      }
+      return '42 16 176 362';
+    }
+
+    function renderClothCardContent(side, cat, item, isCurrent) {
+      const star = isCurrent ? `<span class="current-star">⭐</span>` : '';
+      if (item.id === 'none') {
+        return `<div class="none-badge"><span>${CAT_ICONS[side][cat]}</span><span class="none-x">✕</span></div>${star}`;
+      }
+      const vb = getPreviewViewBox(cat, item);
+      return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${item.render()}</svg>${star}`;
+    }
+
+    function buildSideControls(side) {
+      const wardrobe = document.getElementById(`${side}Wardrobe`);
+      wardrobe.innerHTML = '';
+
+      CATEGORIES.forEach((cat, idx) => {
+        const row = document.createElement('div');
+        row.className = 'wardrobe-row';
+        row.dataset.side = side;
+        row.dataset.row = idx;
+
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.activeSide = side;
+          state.activeRow[side] = idx;
+          updateSelectionUI();
+          Sound.playPop();
+        });
+
+        const leftBtn = document.createElement('button');
+        leftBtn.className = `arrow-btn cat-${cat}`;
+        leftBtn.dataset.side = side;
+        leftBtn.dataset.row = idx;
+        leftBtn.dataset.dir = '-1';
+        leftBtn.setAttribute('aria-label', `${side} ${cat} anterior`);
+        leftBtn.innerHTML = chevronSvg(-1);
+        leftBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          changeItem(side, idx, -1, leftBtn);
+        });
+
+        const strip = document.createElement('div');
+        strip.className = 'clothes-strip';
+        strip.id = `${side}Strip-${idx}`;
+
+        // 3 visible big garment slots in a row: previous | CURRENT | next
+        const slots = [
+          { cls: 'side-card', delta: -1 },
+          { cls: 'current-card', delta: 0 },
+          { cls: 'side-card', delta: 1 }
+        ];
+
+        slots.forEach(({ cls, delta }) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `cloth-card ${cls}`;
+          card.dataset.delta = delta;
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (delta !== 0) {
+              changeItem(side, idx, delta, card);
+            } else {
+              state.activeSide = side;
+              state.activeRow[side] = idx;
+              updateSelectionUI();
+              bounceCharacter(side);
+              Sound.playPop();
+            }
+          });
+          strip.appendChild(card);
+        });
+
+        const rightBtn = document.createElement('button');
+        rightBtn.className = `arrow-btn cat-${cat}`;
+        rightBtn.dataset.side = side;
+        rightBtn.dataset.row = idx;
+        rightBtn.dataset.dir = '1';
+        rightBtn.setAttribute('aria-label', `${side} ${cat} siguiente`);
+        rightBtn.innerHTML = chevronSvg(1);
+        rightBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          changeItem(side, idx, 1, rightBtn);
+        });
+
+        row.appendChild(leftBtn);
+        row.appendChild(strip);
+        row.appendChild(rightBtn);
+        wardrobe.appendChild(row);
+      });
+
+      renderWardrobe(side);
+    }
+
+    function renderWardrobe(side) {
+      CATEGORIES.forEach((cat, idx) => {
+        const list = CATALOG[side][cat];
+        const curIdx = state.outfit[side][cat];
+        const prevIdx = (curIdx - 1 + list.length) % list.length;
+        const nextIdx = (curIdx + 1) % list.length;
+
+        const strip = document.getElementById(`${side}Strip-${idx}`);
+        if (!strip) return;
+        const cards = strip.querySelectorAll('.cloth-card');
+        const indices = [prevIdx, curIdx, nextIdx];
+
+        cards.forEach((card, i) => {
+          const item = list[indices[i]];
+          const isCurrent = i === 1;
+          card.classList.toggle('is-none', item.id === 'none');
+          card.innerHTML = renderClothCardContent(side, cat, item, isCurrent);
+        });
+      });
+    }
+
+    function updateSelectionUI() {
+      const girlStage = document.getElementById('girlStage');
+      const boyStage = document.getElementById('boyStage');
+      girlStage.classList.toggle('active', state.activeSide === 'girl');
+      boyStage.classList.toggle('active', state.activeSide === 'boy');
+
+      document.querySelectorAll('.wardrobe-row').forEach(row => {
+        const isSelected =
+          row.dataset.side === state.activeSide &&
+          Number(row.dataset.row) === state.activeRow[state.activeSide];
+        row.classList.toggle('selected-row', isSelected);
+      });
+    }
+
+    function flashArrowButton(side, row, dir) {
+      const btn = document.querySelector(
+        `.arrow-btn[data-side="${side}"][data-row="${row}"][data-dir="${dir}"]`
+      );
+      if (btn) {
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 140);
+      }
+      return btn;
+    }
+
+    // =========================================================================
+    // 8. EVENTS & KEYBOARD CONTROLS (ARROW KEYS + WASD + SPACE/TAB)
+    // =========================================================================
+    document.getElementById('girlStage').addEventListener('click', () => {
+      if (state.activeSide !== 'girl') {
+        state.activeSide = 'girl';
+        updateSelectionUI();
+        Sound.playPop();
+      }
+    });
+
+    document.getElementById('boyStage').addEventListener('click', () => {
+      if (state.activeSide !== 'boy') {
+        state.activeSide = 'boy';
+        updateSelectionUI();
+        Sound.playPop();
+      }
+    });
+
+    document.getElementById('girlClearBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearSide('girl', e.currentTarget);
+    });
+
+    document.getElementById('boyClearBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearSide('boy', e.currentTarget);
+    });
+
+    document.getElementById('girlRandomBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      randomizeSide('girl', e.currentTarget);
+    });
+
+    document.getElementById('boyRandomBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      randomizeSide('boy', e.currentTarget);
+    });
+
+    document.getElementById('girlHairBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleHair('girl', e.currentTarget);
+    });
+
+    document.getElementById('boyHairBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleHair('boy', e.currentTarget);
+    });
+
+    function nextScene(targetIndex = null) {
+      if (typeof targetIndex === 'number' && targetIndex >= 0 && targetIndex < SCENES.length) {
+        state.sceneIndex = targetIndex;
+      } else {
+        state.sceneIndex = (state.sceneIndex + 1) % SCENES.length;
+      }
+      renderScene();
+      Sound.playPop();
+      if (!document.body.classList.contains('clean-view')) {
+        const btn = document.getElementById('sceneBtn');
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 150);
+        spawnSparkles(btn, ['✨', '🌸', '🌈', '⭐'], 12);
+      } else {
+        spawnSparkles(document.getElementById('girlWrap'), ['✨', '🌸', '🌈'], 7);
+        spawnSparkles(document.getElementById('boyWrap'), ['✨', '⭐', '🌈'], 7);
+      }
+    }
+
+    const CHAR_SIZES = [0.94, 1.12, 1.28, 0.56]; // Normal -> Grandes -> ¡GIGANTES! -> ¡Chiquititos!
+    let charSizeIndex = 0;
+
+    function applyCharacterSize() {
+      document.documentElement.style.setProperty('--char-scale', String(CHAR_SIZES[charSizeIndex]));
+    }
+
+    function cycleCharacterSize() {
+      const prevScale = CHAR_SIZES[charSizeIndex];
+      charSizeIndex = (charSizeIndex + 1) % CHAR_SIZES.length;
+      const nextScale = CHAR_SIZES[charSizeIndex];
+      applyCharacterSize();
+      Sound.playSize(nextScale >= prevScale);
+      const emojis = nextScale >= prevScale ? ['✨', '🌟', '⭐', '💫'] : ['✨', '🫧', '⭐'];
+      spawnSparkles(document.getElementById('girlWrap'), emojis, 9);
+      spawnSparkles(document.getElementById('boyWrap'), emojis, 9);
+      if (!document.body.classList.contains('clean-view')) {
+        const btn = document.getElementById('sizeBtn');
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 150);
+      }
+    }
+
+    function toggleCleanView(forceState = null) {
+      const next = forceState === null
+        ? !document.body.classList.contains('clean-view')
+        : Boolean(forceState);
+      document.body.classList.toggle('clean-view', next);
+      Sound.playPop();
+      bounceCharacter('girl');
+      bounceCharacter('boy');
+    }
+
+    document.getElementById('sceneBtn').addEventListener('click', () => {
+      nextScene();
+    });
+
+    document.getElementById('sizeBtn').addEventListener('click', () => {
+      cycleCharacterSize();
+    });
+
+    document.getElementById('cleanViewBtn').addEventListener('click', () => {
+      toggleCleanView();
+    });
+
+    document.getElementById('switchSideBtn').addEventListener('click', (e) => {
+      state.activeSide = state.activeSide === 'girl' ? 'boy' : 'girl';
+      updateSelectionUI();
+      bounceCharacter(state.activeSide);
+      Sound.playPop();
+      spawnSparkles(e.currentTarget, ['⭐', '✨'], 6);
+    });
+
+    document.getElementById('partyBtn').addEventListener('click', () => {
+      Sound.playParty();
+      spawnConfettiRain(44);
+      ['girlWrap', 'boyWrap'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('celebrate');
+        void el.offsetWidth;
+        el.classList.add('celebrate');
+      });
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      const on = Sound.toggle();
+      e.currentTarget.textContent = on ? '🔊' : '🔇';
+      e.currentTarget.classList.toggle('muted', !on);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const side = state.activeSide;
+      const row = state.activeRow[side];
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const btn = flashArrowButton(side, row, -1);
+        changeItem(side, row, -1, btn);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const btn = flashArrowButton(side, row, 1);
+        changeItem(side, row, 1, btn);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.activeRow[side] = (row - 1 + CATEGORIES.length) % CATEGORIES.length;
+        updateSelectionUI();
+        Sound.playPop();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.activeRow[side] = (row + 1) % CATEGORIES.length;
+        updateSelectionUI();
+        Sound.playPop();
+      } else if (e.key === ' ' || e.key === 'Tab') {
+        e.preventDefault();
+        state.activeSide = side === 'girl' ? 'boy' : 'girl';
+        updateSelectionUI();
+        bounceCharacter(state.activeSide);
+        Sound.playPop();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('partyBtn').click();
+      } else if (e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        const isClean = document.body.classList.contains('clean-view');
+        const target = isClean
+          ? document.getElementById(`${side}Wrap`)
+          : document.getElementById(`${side}HairBtn`);
+        cycleHair(side, target);
+      } else if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        const isClean = document.body.classList.contains('clean-view');
+        const target = isClean
+          ? document.getElementById(`${side}Wrap`)
+          : document.getElementById(`${side}ClearBtn`);
+        clearSide(side, target);
+      } else if (e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        cycleCharacterSize();
+      } else if (['v', 'h'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        toggleCleanView();
+      } else if (e.key === 'Escape' && document.body.classList.contains('clean-view')) {
+        e.preventDefault();
+        toggleCleanView(false);
+      } else if (e.key === 'Shift' || ['l', 'f', 'c', 'm'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        nextScene();
+      } else if (e.key >= '1' && e.key <= String(SCENES.length)) {
+        e.preventDefault();
+        nextScene(Number(e.key) - 1);
+      }
+      // Bonus: WASD lets a second player dress the girl while arrows dress the boy!
+      else if (e.key.toLowerCase() === 'a') {
+        const btn = flashArrowButton('girl', state.activeRow.girl, -1);
+        changeItem('girl', state.activeRow.girl, -1, btn);
+      } else if (e.key.toLowerCase() === 'd') {
+        const btn = flashArrowButton('girl', state.activeRow.girl, 1);
+        changeItem('girl', state.activeRow.girl, 1, btn);
+      } else if (e.key.toLowerCase() === 'w') {
+        state.activeSide = 'girl';
+        state.activeRow.girl = (state.activeRow.girl - 1 + CATEGORIES.length) % CATEGORIES.length;
+        updateSelectionUI();
+        Sound.playPop();
+      } else if (e.key.toLowerCase() === 's') {
+        state.activeSide = 'girl';
+        state.activeRow.girl = (state.activeRow.girl + 1) % CATEGORIES.length;
+        updateSelectionUI();
+        Sound.playPop();
+      }
+    });
+
+    // =========================================================================
+    // 9. INITIALIZE
+    // =========================================================================
+    buildSideControls('girl');
+    buildSideControls('boy');
+    renderScene();
+    renderCharacter('girl');
+    renderCharacter('boy');
+    updateSelectionUI();
+  </script>
+</body>
+</html>
